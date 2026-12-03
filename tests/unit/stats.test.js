@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMemoryStore } from '../lib/store.js';
-import { createStats } from '../lib/stats.js';
+import { createMemoryStore } from '../../lib/store.js';
+import { createStats } from '../../lib/stats.js';
 
 test('D2 : le journal ne contient ni IP, ni empreinte, ni contenu : uniquement date, décision, score, étape, règles', () => {
   const store = createMemoryStore();

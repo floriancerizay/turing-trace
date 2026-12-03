@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildWidget, DIST } from '../scripts/build-widget.mjs';
-import { createApp } from '../server.js';
+import { buildWidget, DIST } from '../../scripts/build-widget.mjs';
+import { createApp } from '../../server.js';
 
 const manifest = () => JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8'));
 

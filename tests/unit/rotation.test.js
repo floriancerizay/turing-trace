@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTokenService } from '../lib/token.js';
-import { createMemoryStore } from '../lib/store.js';
+import { createTokenService } from '../../lib/token.js';
+import { createMemoryStore } from '../../lib/store.js';
 
 // Les services partagent un stockage : comme un même serveur redémarré avec un autre secret.
 const services = () => {

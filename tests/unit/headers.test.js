@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkHeaders, parseSecChUa } from '../lib/headers.js';
+import { checkHeaders, parseSecChUa } from '../../lib/headers.js';
 
 const sig = {
   uachPlatform: 'Windows',

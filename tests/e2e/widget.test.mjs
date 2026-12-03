@@ -2,9 +2,9 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { createApp } from '../server.js';
-import { createSite } from '../examples/site/server.js';
-import { humanClick, humanType, wander, normalBrowserIdentity } from '../redteam/human.mjs';
+import { createApp } from '../../server.js';
+import { createSite } from '../../examples/site/server.js';
+import { humanClick, humanType, wander, normalBrowserIdentity } from '../../redteam/human.mjs';
 
 const listen = (app) =>
   new Promise((r) => {

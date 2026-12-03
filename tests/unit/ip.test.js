@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clientKey } from '../lib/ip.js';
+import { clientKey } from '../../lib/ip.js';
 
 test('IPv4 : inchangée, et l’IPv4 mappée en IPv6 désigne le même client', () => {
   assert.equal(clientKey('203.0.113.7'), '203.0.113.7');

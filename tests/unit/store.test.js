@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createMemoryStore, createSqliteStore, createStore } from '../lib/store.js';
-import { createTokenService } from '../lib/token.js';
-import { createReputation } from '../lib/reputation.js';
+import { createMemoryStore, createSqliteStore, createStore } from '../../lib/store.js';
+import { createTokenService } from '../../lib/token.js';
+import { createReputation } from '../../lib/reputation.js';
 
 const tmpDb = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tt-store-')), 'state.db');
 const implementations = {

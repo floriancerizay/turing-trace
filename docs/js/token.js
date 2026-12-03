@@ -2,7 +2,7 @@
 // Mode « server » : défi signé par l'API Express (HMAC). Mode « demo » : tout est simulé localement
 // (signature = simple SHA-256 sans secret : aucune valeur de sécurité, uniquement pédagogique).
 import { LIMITS, encodeToken, decodeToken, powInput, leadingZeroBits } from './verify.js';
-import { sha256Hex, sha256Bytes } from './fingerprint.js';
+import { sha256Hex, sha256Bytes } from './device.js';
 
 const demoSig = (nonce, ts, bits) => sha256Hex(`demo:${nonce}.${ts}.${bits}`);
 

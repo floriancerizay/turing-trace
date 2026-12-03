@@ -2,8 +2,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { createApp } from '../server.js';
-import { humanTap, humanSwipe } from '../redteam/human.mjs';
+import { createApp } from '../../server.js';
+import { humanTap, humanSwipe } from '../../redteam/human.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let server, base, browser;

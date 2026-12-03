@@ -17,7 +17,7 @@
 //   `turing-trace:rejected`     detail : résultat du serveur (le visiteur est refusé)
 //   `turing-trace:stepup`       score limite : une vérification supplémentaire (calcul d'environ une seconde) est en cours
 //   `turing-trace:unavailable`  le serveur Turing Trace est injoignable ou trop lent (detail { error })
-import { collectFingerprint } from './fingerprint.js';
+import { collectFingerprint } from './device.js';
 import { Recorder } from './behavior.js';
 import { evaluate } from './scoring.js';
 import { solvePow, buildToken, resolveStepUp } from './token.js';

@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../server.js';
-import { createTokenService } from '../lib/token.js';
-import { encodeToken, decodeToken, powInput, leadingZeroBits, LIMITS } from '../docs/js/verify.js';
-import { evaluate } from '../docs/js/scoring.js';
-import { makeTrace } from '../redteam/trace.mjs';
+import { createApp } from '../../server.js';
+import { createTokenService } from '../../lib/token.js';
+import {
+  encodeToken,
+  decodeToken,
+  powInput,
+  leadingZeroBits,
+  LIMITS,
+} from '../../docs/js/verify.js';
+import { evaluate } from '../../docs/js/scoring.js';
+import { makeTrace } from '../../redteam/trace.mjs';
 
 const UA = 'node-test-agent';
 const clean = {
@@ -287,7 +293,7 @@ test('A2 : sans trust proxy, X-Forwarded-For est ignoré (non falsifiable)', asy
 });
 
 test('A2 : parseTrustProxy', async () => {
-  const { parseTrustProxy } = await import('../server.js');
+  const { parseTrustProxy } = await import('../../server.js');
   assert.deepEqual([undefined, '', 'false', 'true', '1', '2', 'loopback', 3].map(parseTrustProxy), [
     false,
     false,
@@ -428,8 +434,8 @@ test('B : le score est calculé sur le comportement recalculé, pas sur le résu
   const { server, post, makeForm } = await start();
   try {
     // Trajectoire de bot réelle (ligne droite, vitesse constante) mais résumé « humain » déclaré, score client 100.
-    const { simulateBotMouse } = await import('../docs/js/behavior.js');
-    const { behaviorOf, summarizeMouse, summarizeKeys } = await import('../docs/js/signals.js');
+    const { simulateBotMouse } = await import('../../docs/js/behavior.js');
+    const { behaviorOf, summarizeMouse, summarizeKeys } = await import('../../docs/js/signals.js');
     const bot = behaviorOf({}, { mouse: simulateBotMouse(), keys: [] });
     const { form } = await makeForm(
       { ...clean, mouse: invented.mouse },
@@ -473,7 +479,7 @@ test('B : un jeton avec la fenêtre complète de données brutes reste sous 15 k
 test('C : le serveur recalcule le résumé tactile ; un résumé tactile inventé est refusé', async () => {
   const { server, post, makeForm } = await start();
   try {
-    const { makeTouchTrace } = await import('../redteam/trace.mjs');
+    const { makeTouchTrace } = await import('../../redteam/trace.mjs');
     const tr = makeTouchTrace(21);
     const honest = await makeForm(
       { ...clean, mouse: tr.mouse, keys: tr.keys, touchInfo: tr.touchInfo },
@@ -503,7 +509,7 @@ test('C : le serveur recalcule le résumé tactile ; un résumé tactile invent�
 test('C : gestes tactiles déclarés sans données brutes : refusé (« missing »)', async () => {
   const { server, post, makeForm } = await start();
   try {
-    const { makeTouchTrace } = await import('../redteam/trace.mjs');
+    const { makeTouchTrace } = await import('../../redteam/trace.mjs');
     const tr = makeTouchTrace(22);
     const none = { n: 0, length: 0, linearity: 0, jitter: 0, speedCV: 0, intervalCV: 0 };
     const { form } = await makeForm(
@@ -533,9 +539,9 @@ test('C : gestes tactiles déclarés sans données brutes : refusé (« missing 
 test('C : un bot tactile (glissements droits, tapes identiques) est pénalisé même avec un résumé honnête', async () => {
   const { server, post, makeForm } = await start();
   try {
-    const { simulateBotTouch } = await import('../docs/js/behavior.js');
+    const { simulateBotTouch } = await import('../../docs/js/behavior.js');
     const { behaviorOf, summarizeMouse, summarizeKeys, summarizeTouch } =
-      await import('../docs/js/signals.js');
+      await import('../../docs/js/signals.js');
     const b = behaviorOf({}, { mouse: [], keys: [], gestures: simulateBotTouch() });
     const { form } = await makeForm(
       {
@@ -562,9 +568,9 @@ test('C : un bot tactile (glissements droits, tapes identiques) est pénalisé m
 test('C : un jeton avec la fenêtre complète de gestes et de souris reste sous 16 ko', async () => {
   const { server, makeForm } = await start();
   try {
-    const { makeGestures } = await import('../redteam/trace.mjs');
+    const { makeGestures } = await import('../../redteam/trace.mjs');
     const { behaviorOf, summarizeMouse, summarizeKeys, summarizeTouch } =
-      await import('../docs/js/signals.js');
+      await import('../../docs/js/signals.js');
     const big = makeTrace(6, { points: 300, keys: 100 });
     const b = behaviorOf(
       {},
@@ -691,7 +697,7 @@ test('D2 : /api/stats n’existe pas sans ADMIN_TOKEN, refuse un mauvais jeton, 
 const borderline = { ...clean, softwareGpu: true, gpuRenderer: 'SwiftShader', cores: 1, voices: 0 };
 
 test('D3 : un score limite reçoit un défi de palier, puis est accepté avec le seuil abaissé (et une seule décision journalisée)', async () => {
-  const { resolveStepUp } = await import('../docs/js/token.js');
+  const { resolveStepUp } = await import('../../docs/js/token.js');
   const { server, base, post, makeForm } = await start({ stepUpBits: 1, adminToken: 'adm' });
   try {
     const { form } = await makeForm(borderline);
@@ -742,7 +748,7 @@ test('D3 : jamais de palier en présence d’automatisation, ni sous le seuil ab
 });
 
 test('D3 : un défi de palier ne se fabrique pas, ne se déguise pas, ne se contourne pas', async () => {
-  const { resolveStepUp, buildToken } = await import('../docs/js/token.js');
+  const { resolveStepUp, buildToken } = await import('../../docs/js/token.js');
   const { server, post, makeForm } = await start({ stepUpBits: 1 });
   try {
     const { form, payload } = await makeForm(borderline);
@@ -779,8 +785,8 @@ test('D3 : un défi de palier ne se fabrique pas, ne se déguise pas, ne se cont
 });
 
 test('D3 : le palier n’est proposé qu’une fois (au palier, un score trop bas est refusé sans nouvelle offre)', async () => {
-  const { buildToken } = await import('../docs/js/token.js');
-  const { solvePow } = await import('../docs/js/token.js');
+  const { buildToken } = await import('../../docs/js/token.js');
+  const { solvePow } = await import('../../docs/js/token.js');
   const { server, post, makeForm } = await start({ stepUpBits: 1 });
   try {
     const first = await makeForm(borderline);

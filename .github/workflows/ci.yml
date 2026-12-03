@@ -11,6 +11,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run format:check
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npx playwright-core install --with-deps chromium
       - run: npm run test:e2e

@@ -4,7 +4,7 @@
 
 ## Organisation du code
 
-- `docs/js/fingerprint.js` : collecte (WebGL, WebGPU, canvas, audio, polices, Client Hints, permissions, voix, codecs, préférences, réseau, stockage)
+- `docs/js/device.js` : collecte (WebGL, WebGPU, canvas, audio, polices, Client Hints, permissions, voix, codecs, préférences, réseau, stockage)
 - `docs/js/behavior.js` : souris, tactile, frappe, et signaux propres aux agents IA
 - `docs/js/signals.js` : résumé des signaux et données brutes joints au jeton
 - `docs/js/scoring.js` : les règles et leurs poids, utilisées par le navigateur et par le serveur

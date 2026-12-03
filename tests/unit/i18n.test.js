@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DICT } from '../docs/js/i18n.js';
-import { RULES } from '../docs/js/scoring.js';
+import { DICT } from '../../docs/js/i18n.js';
+import { RULES } from '../../docs/js/scoring.js';
 
-const read = (f) => fs.readFileSync(new URL(`../docs/${f}`, import.meta.url), 'utf8');
+const read = (f) => fs.readFileSync(new URL(`../../docs/${f}`, import.meta.url), 'utf8');
 const main = read('js/main.js') + read('js/admin.js'),
   html = read('index.html') + read('admin.html'),
   verify = read('js/verify.js'),
-  fp = read('js/fingerprint.js');
+  fp = read('js/device.js');
 
 test('EN et FR ont exactement les mêmes clés', () => {
   const en = Object.keys(DICT.en).sort(),
@@ -67,7 +67,7 @@ test('chaque détail d’étape de vérification est traduit', () => {
 });
 
 test('chaque code d’incohérence d’en-tête est traduit', () => {
-  const src = fs.readFileSync(new URL('../lib/headers.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../../lib/headers.js', import.meta.url), 'utf8');
   const codes = [...src.matchAll(/codes\.push\(`?'?([a-z_]+)/g)].map((m) => m[1]);
   assert.ok(codes.length >= 5);
   for (const lang of ['en', 'fr'])

@@ -2,8 +2,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { createApp } from '../server.js';
-import { humanClick, humanType, wander, normalBrowserIdentity } from '../redteam/human.mjs';
+import { createApp } from '../../server.js';
+import { humanClick, humanType, wander, normalBrowserIdentity } from '../../redteam/human.mjs';
 
 let server, base, browser;
 before(async () => {

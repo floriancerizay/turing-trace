@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capMap } from '../lib/bounded.js';
-import { createReputation } from '../lib/reputation.js';
-import { createTokenService } from '../lib/token.js';
+import { capMap } from '../../lib/bounded.js';
+import { createReputation } from '../../lib/reputation.js';
+import { createTokenService } from '../../lib/token.js';
 
 test('capMap supprime les entrées les plus anciennes', () => {
   const m = new Map([

@@ -4,7 +4,7 @@ English · [Français](fr/developpement.md)
 
 ## Code layout
 
-- `docs/js/fingerprint.js`: collection (WebGL, WebGPU, canvas, audio, fonts, Client Hints, permissions, voices, codecs, preferences, network, storage)
+- `docs/js/device.js`: collection (WebGL, WebGPU, canvas, audio, fonts, Client Hints, permissions, voices, codecs, preferences, network, storage)
 - `docs/js/behavior.js`: mouse, touch, keystrokes, and signals specific to AI agents
 - `docs/js/signals.js`: summary of signals and raw data attached to the token
 - `docs/js/scoring.js`: the rules and their weights, used by the browser and by the server

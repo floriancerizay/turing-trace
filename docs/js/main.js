@@ -1,5 +1,5 @@
 import { RULES, evaluate, verdict, DEFAULT_THRESHOLD } from './scoring.js';
-import { collectFingerprint, fetchPublicIP } from './fingerprint.js';
+import { collectFingerprint, fetchPublicIP } from './device.js';
 import {
   Recorder,
   analyzeMouse,

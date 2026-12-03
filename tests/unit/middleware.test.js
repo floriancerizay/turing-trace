@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import { requireHuman } from '../lib/middleware.js';
-import { createApp } from '../server.js';
+import { requireHuman } from '../../lib/middleware.js';
+import { createApp } from '../../server.js';
 
 async function serve(app) {
   const server = await new Promise((r) => {
@@ -92,7 +92,7 @@ test('CORS : seules les origines déclarées sont autorisées, jamais sur /api/s
 });
 
 test('D4 : failOpen sans jeton ne laisse passer que si le serveur Turing Trace est réellement injoignable', async () => {
-  const { createApp: make } = await import('../server.js');
+  const { createApp: make } = await import('../../server.js');
   const alive = await serve(make({ secret: 'm' }));
   const down = { verifyUrl: 'http://127.0.0.1:9/api/siteverify', timeoutMs: 500, failOpen: true };
   const up = { verifyUrl: `${alive.url}/api/siteverify`, timeoutMs: 1500, failOpen: true };
@@ -118,7 +118,7 @@ test('D4 : failOpen sans jeton ne laisse passer que si le serveur Turing Trace e
 });
 
 test('D4 : /api/health répond sans état', async () => {
-  const { createApp: make } = await import('../server.js');
+  const { createApp: make } = await import('../../server.js');
   const { server, url } = await serve(make({ secret: 'm' }));
   try {
     assert.deepEqual(await (await fetch(`${url}/api/health`)).json(), { ok: true });

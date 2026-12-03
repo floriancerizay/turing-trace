@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReputation } from '../lib/reputation.js';
+import { createReputation } from '../../lib/reputation.js';
 
 const sig = {
   ua: 'UA',

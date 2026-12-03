@@ -7,9 +7,9 @@ import {
   summarizeMouse,
   summarizeKeys,
   RAW_LIMITS,
-} from '../docs/js/signals.js';
-import { analyzeMouse, analyzeKeys } from '../docs/js/behavior.js';
-import { makeTrace } from '../redteam/trace.mjs';
+} from '../../docs/js/signals.js';
+import { analyzeMouse, analyzeKeys } from '../../docs/js/behavior.js';
+import { makeTrace } from '../../redteam/trace.mjs';
 
 test('aller-retour : positions et durées conservées au pas de 1 px et 1 ms', () => {
   const samples = [
@@ -97,9 +97,9 @@ test('le générateur est reproductible et produit des trajectoires distinctes s
 });
 
 // ── Phase C : gestes tactiles dans les données brutes ──────────────────────────────────────────────
-import { makeGestures } from '../redteam/trace.mjs';
-import { analyzeTouch } from '../docs/js/behavior.js';
-import { summarizeTouch } from '../docs/js/signals.js';
+import { makeGestures } from '../../redteam/trace.mjs';
+import { analyzeTouch } from '../../docs/js/behavior.js';
+import { summarizeTouch } from '../../docs/js/signals.js';
 
 test('C : les gestes font l’aller-retour (positions entières, rayon au dixième, pression au centième)', () => {
   const gestures = [

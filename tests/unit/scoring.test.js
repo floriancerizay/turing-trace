@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, verdict } from '../docs/js/scoring.js';
+import { evaluate, verdict } from '../../docs/js/scoring.js';
 import {
   analyzeMouse,
   analyzeKeys,
   simulateBotMouse,
   simulateBotKeys,
-} from '../docs/js/behavior.js';
+} from '../../docs/js/behavior.js';
 
 const clean = {
   ua: 'Mozilla/5.0',
@@ -106,7 +106,7 @@ test('verdicts', () => {
 });
 
 test('agent IA : téléportation, clics centrés et texte injecté sont détectés', async () => {
-  const { simulateAgent } = await import('../docs/js/behavior.js');
+  const { simulateAgent } = await import('../../docs/js/behavior.js');
   const a = simulateAgent();
   const hit = evaluate({ ...clean, agent: a.agent })
     .items.filter((i) => i.hit)
@@ -135,7 +135,7 @@ test('permissions incohérentes et absence de voix', () => {
 
 // ── Phase C : gestes tactiles ───────────────────────────────────────────────────────────────────────
 test('C : des gestes tactiles de type humain ne déclenchent aucune règle', async () => {
-  const { makeTouchTrace } = await import('../redteam/trace.mjs');
+  const { makeTouchTrace } = await import('../../redteam/trace.mjs');
   for (const seed of [1, 2, 3, 4, 5]) {
     const tr = makeTouchTrace(seed);
     const hit = evaluate({ ...clean, mouse: tr.mouse, keys: tr.keys, touchInfo: tr.touchInfo })
@@ -146,8 +146,8 @@ test('C : des gestes tactiles de type humain ne déclenchent aucune règle', asy
 });
 
 test('C : glissements parfaits, tapes identiques et rayon constant sont détectés', async () => {
-  const { simulateBotTouch, analyzeTouch } = await import('../docs/js/behavior.js');
-  const { summarizeTouch } = await import('../docs/js/signals.js');
+  const { simulateBotTouch, analyzeTouch } = await import('../../docs/js/behavior.js');
+  const { summarizeTouch } = await import('../../docs/js/signals.js');
   const t = summarizeTouch(analyzeTouch(simulateBotTouch()));
   assert.equal(t.strokes, 3);
   assert.equal(t.taps, 5);
@@ -181,8 +181,8 @@ test('C : mouse_none n’est levée que par de vrais gestes, pas par le drapeau 
 });
 
 test('C : une seule tape ou un seul glissement ne déclenche pas les règles tactiles (pas assez de données)', async () => {
-  const { analyzeTouch } = await import('../docs/js/behavior.js');
-  const { summarizeTouch } = await import('../docs/js/signals.js');
+  const { analyzeTouch } = await import('../../docs/js/behavior.js');
+  const { summarizeTouch } = await import('../../docs/js/signals.js');
   const one = summarizeTouch(
     analyzeTouch([
       {
@@ -200,8 +200,8 @@ test('C : une seule tape ou un seul glissement ne déclenche pas les règles tac
 });
 
 test('C : des tapes quasi instantanées (1 à 3 ms, durées inégales) sont signalées même si leurs durées ne sont pas identiques', async () => {
-  const { analyzeTouch } = await import('../docs/js/behavior.js');
-  const { summarizeTouch } = await import('../docs/js/signals.js');
+  const { analyzeTouch } = await import('../../docs/js/behavior.js');
+  const { summarizeTouch } = await import('../../docs/js/signals.js');
   const taps = [0, 1, 0, 3, 1, 2].map((d, i) => ({
     pts: [
       { x: 50 + i, y: 50, t: i * 400, r: 5, f: 0.3 },
