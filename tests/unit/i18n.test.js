@@ -10,19 +10,11 @@ const main = read('js/main.js') + read('js/admin.js'),
   verify = read('js/verify.js'),
   fp = read('js/device.js');
 
-test('EN et FR ont exactement les mêmes clés', () => {
-  const en = Object.keys(DICT.en).sort(),
-    fr = Object.keys(DICT.fr).sort();
-  assert.deepEqual(
-    fr.filter((k) => !en.includes(k)),
-    [],
-    'clés FR absentes de EN',
-  );
-  assert.deepEqual(
-    en.filter((k) => !fr.includes(k)),
-    [],
-    'clés EN absentes de FR',
-  );
+test('aucun texte vide dans le dictionnaire', () => {
+  const empty = Object.entries(DICT.en)
+    .filter(([, v]) => typeof v !== 'string' || !v.trim())
+    .map(([k]) => k);
+  assert.deepEqual(empty, []);
 });
 
 test('toutes les clés référencées existent', () => {
@@ -40,7 +32,7 @@ test('toutes les clés référencées existent', () => {
   ))
     keys.add('inc.' + m[1]);
   for (const v of ['human', 'suspect', 'bot']) keys.add('v.' + v);
-  for (const lang of ['en', 'fr']) {
+  for (const lang of ['en']) {
     const missing = [...keys].filter((k) => !(k in DICT[lang]));
     assert.deepEqual(missing, [], `clés manquantes (${lang})`);
   }
@@ -61,7 +53,7 @@ test('chaque détail d’étape de vérification est traduit', () => {
     behavior: ['ok', 'mismatch', 'missing', 'invalid', 'replay'],
     reputation: ['na', 'ok', 'fpBurst', 'ipBurst'],
   };
-  for (const lang of ['en', 'fr'])
+  for (const lang of ['en'])
     for (const [id, ds] of Object.entries(details))
       for (const d of ds) assert.ok(`sd.${id}.${d}` in DICT[lang], `sd.${id}.${d} (${lang})`);
 });
@@ -70,6 +62,6 @@ test('chaque code d’incohérence d’en-tête est traduit', () => {
   const src = fs.readFileSync(new URL('../../lib/headers.js', import.meta.url), 'utf8');
   const codes = [...src.matchAll(/codes\.push\(`?'?([a-z_]+)/g)].map((m) => m[1]);
   assert.ok(codes.length >= 5);
-  for (const lang of ['en', 'fr'])
+  for (const lang of ['en'])
     for (const c of codes) assert.ok(`hd.${c}` in DICT[lang], `hd.${c} (${lang})`);
 });

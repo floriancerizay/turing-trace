@@ -9,240 +9,369 @@
       content="Invisible CAPTCHA demo: fingerprinting, behavioral biometrics and an explained legitimacy score."
     />
     <link rel="icon" href="logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="vendor/pico.min.css" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fiche.css" />
   </head>
   <body>
-    <!-- Bandeau fixe : titre, score, simulations, langue -->
+    <nav class="skip" aria-label="Skip links">
+      <a href="#typing" data-i18n="skip.test"></a>
+      <a href="#form" data-i18n="skip.form"></a>
+    </nav>
+
+    <!-- Bandeau : marque, score, labo, langue -->
     <header class="bar" id="bar">
-      <nav class="container">
-        <ul>
-          <li>
-            <strong class="brand"
-              ><img src="logo.svg" alt="" width="30" height="30" />Turing Trace</strong
-            >
-          </li>
-          <li class="bar-score">
-            <strong id="barScore">–</strong><small>/100</small>
-            <span id="barVerdict" class="verdict"></span>
-          </li>
-        </ul>
-        <ul class="bar-btns">
-          <li>
-            <button
-              type="button"
-              id="btnBot"
-              class="secondary outline"
-              data-i18n="btn.bot"
-              data-i18n-attr="title:btn.bot.title"
-            ></button>
-          </li>
-          <li>
-            <button
-              type="button"
-              id="btnAgent"
-              class="secondary outline"
-              data-i18n="btn.agent"
-              data-i18n-attr="title:btn.agent.title"
-            ></button>
-          </li>
-          <li>
-            <button
-              type="button"
-              id="btnHeadless"
-              class="secondary outline"
-              data-i18n="btn.headless"
-              data-i18n-attr="title:btn.headless.title"
-            ></button>
-          </li>
-          <li>
+      <div class="wrap bar-in">
+        <strong class="brand"
+          ><img src="logo.svg" alt="" width="26" height="26" /><span class="brand-name"
+            >Turing Trace</span
+          ></strong
+        >
+        <p class="bar-score">
+          <strong id="barScore">–</strong><small>/100</small>
+          <span id="barVerdict" class="verdict"></span>
+        </p>
+        <p id="barDecision" class="bar-decision" hidden></p>
+        <div class="bar-tools">
+          <button
+            type="button"
+            id="labToggle"
+            class="btn ghost"
+            aria-expanded="false"
+            aria-controls="labPanel"
+            data-i18n="lab.tab"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap intro">
+        <h1 data-i18n="h1"></h1>
+        <p id="lead"></p>
+        <p class="mode">
+          <span id="modeBadge" class="mode-badge">…</span>
+          <span id="modeNote" class="mode-note"></span>
+        </p>
+      </div>
+
+      <!-- La fiche -->
+      <article class="fiche wrap" id="fiche" aria-labelledby="h-card">
+        <header class="fiche-head">
+          <div class="fiche-title">
+            <h2 id="h-card" data-i18n="card.title"></h2>
+            <div class="fiche-meta">
+              <p class="fiche-no">
+                <span data-i18n="card.no"></span> <span id="cardNo">––––––––</span>
+                <span id="cardAt" class="card-at"></span>
+              </p>
+              <button
+                type="button"
+                id="btnFreeze"
+                class="btn ghost-ink small"
+                aria-pressed="false"
+                data-i18n="freeze.btn"
+                data-i18n-attr="title:freeze.title"
+              ></button>
+              <p class="legend-states">
+                <span data-i18n="state.legend"></span>
+                <span class="v-m" data-i18n="state.measured"></span>
+                <span class="v-i" data-i18n="state.inferred"></span>
+                <span class="v-na" data-i18n="state.na"></span>
+              </p>
+            </div>
+            <p class="howto" data-i18n-html="hero.desc" data-i18n-touch></p>
+            <div class="scale">
+              <span class="field-k" data-i18n="card.scale"></span>
+              <div class="gauge">
+                <progress
+                  id="gauge"
+                  value="0"
+                  max="100"
+                  data-i18n-attr="aria-label:gauge.aria"
+                ></progress>
+                <span id="gaugeThr" class="gauge-thr" aria-hidden="true"
+                  ><span id="gaugeThrLabel"></span
+                ></span>
+                <span class="gauge-ticks" aria-hidden="true"
+                  ><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></span
+                >
+              </div>
+            </div>
+            <p id="fpCard" class="fp-note" data-i18n-html="fp.card" hidden></p>
+          </div>
+          <p class="stamp" id="stamp" aria-live="off">
+            <span class="stamp-k" data-i18n="stamp.k"></span>
+            <span class="stamp-n"><strong id="gaugeVal">–</strong><small>/100</small></span>
+            <span id="verdict" class="verdict">…</span>
+            <span id="stampFrozen" class="stamp-frozen" hidden></span>
+          </p>
+        </header>
+
+        <div class="cols">
+          <section class="col col-chars" aria-labelledby="h-chars">
+            <h3 id="h-chars" class="col-h" data-i18n="card.chars"></h3>
+            <div id="info" aria-busy="true"><span class="loading" data-i18n="loading"></span></div>
+          </section>
+
+          <section class="col col-trace" aria-labelledby="h-trace">
+            <h3 id="h-trace" class="col-h">
+              <span data-i18n="card.trace"></span>
+              <small data-i18n="mouse.title" data-i18n-touch></small>
+            </h3>
+            <div class="frame">
+              <canvas
+                id="mouseCv"
+                width="520"
+                height="190"
+                role="img"
+                aria-describedby="mouseStats"
+                data-i18n-attr="aria-label:mouse.aria"
+              ></canvas>
+            </div>
+            <p class="fine"><span id="mouseStats"></span></p>
+            <p class="fine muted" data-i18n="mouse.legend"></p>
+          </section>
+
+          <section class="col col-prints" aria-labelledby="h-prints">
+            <h3 id="h-prints" class="col-h" data-i18n="card.prints"></h3>
+            <div id="prints" aria-busy="true">
+              <span class="loading" data-i18n="loading"></span>
+            </div>
+          </section>
+        </div>
+
+        <div class="lower">
+          <section class="obs" aria-labelledby="h-why">
+            <h3 id="h-why" class="col-h" data-i18n="card.obs"></h3>
+            <p class="fine muted" data-i18n="why.desc"></p>
+            <div id="rules" class="rules" aria-busy="true">
+              <span class="loading" data-i18n="loading"></span>
+            </div>
+          </section>
+
+          <section class="specimen" aria-labelledby="h-form">
+            <h3 id="h-form" class="col-h" data-i18n="card.specimen"></h3>
+            <form id="form" autocomplete="off">
+              <label for="typing" class="field-k" data-i18n="typing.label"></label>
+              <textarea
+                id="typing"
+                name="message"
+                rows="2"
+                autocomplete="off"
+                data-i18n-attr="placeholder:typing.placeholder"
+              ></textarea>
+              <canvas
+                id="keyCv"
+                width="520"
+                height="90"
+                role="img"
+                aria-describedby="keyStats"
+                data-i18n-attr="aria-label:keys.aria"
+              ></canvas>
+              <p class="fine">
+                <i class="swatch dwell"></i><span data-i18n="keys.legend"></span> ·
+                <i class="swatch flight"></i><span data-i18n="keys.legend2"></span>.
+                <span id="keyStats"></span>
+              </p>
+              <div class="sign">
+                <div>
+                  <label for="name" class="field-k" data-i18n="form.name"></label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    aria-describedby="nameHelp"
+                    data-i18n-attr="placeholder:form.name.ph"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  id="btnSubmit"
+                  class="btn primary"
+                  data-i18n="btn.submit"
+                ></button>
+              </div>
+              <p id="nameHelp" class="fine muted" data-i18n="form.name.help"></p>
+              <p id="formHint" class="fine muted"></p>
+              <!-- Honeypot : invisible pour un humain, rempli par les bots qui remplissent tous les champs -->
+              <div class="hp" aria-hidden="true">
+                <label for="website" data-i18n="form.hp"></label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <input type="hidden" id="cf_token" name="cf_token" />
+            </form>
+
+            <!-- Décision du vérificateur : seconde empreinte, sous le bouton qui la demande -->
+            <section class="decision" aria-labelledby="h-decision">
+              <h3 id="h-decision" class="sr" data-i18n="card.decision"></h3>
+              <div id="resultStatus" aria-live="polite" tabindex="-1"></div>
+              <div id="result"></div>
+            </section>
+          </section>
+        </div>
+
+        <section class="annex-wrap" aria-labelledby="h-annex">
+          <h3 id="h-annex" class="col-h" data-i18n="card.annex"></h3>
+          <p class="fine muted" data-i18n="annex.desc"></p>
+          <div id="annex" class="annex"></div>
+          <p class="ip">
+            <button type="button" id="btnIp" class="link" data-i18n="ip.btn"></button>
+            <small id="ipOut" data-i18n="ip.note"></small>
+          </p>
+        </section>
+
+        <div class="controls">
+          <fieldset class="sims">
+            <legend data-i18n="sim.label"></legend>
+            <ul class="sim-list">
+              <li>
+                <button
+                  type="button"
+                  id="btnBot"
+                  class="tick"
+                  aria-pressed="false"
+                  aria-describedby="simDescBot"
+                  data-i18n="btn.bot"
+                ></button>
+                <small id="simDescBot" data-i18n="sim.desc.bot"></small>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  id="btnAgent"
+                  class="tick"
+                  aria-pressed="false"
+                  aria-describedby="simDescAgent"
+                  data-i18n="btn.agent"
+                ></button>
+                <small id="simDescAgent" data-i18n="sim.desc.agent"></small>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  id="btnHeadless"
+                  class="tick"
+                  aria-pressed="false"
+                  aria-describedby="simDescHeadless"
+                  data-i18n="btn.headless"
+                ></button>
+                <small id="simDescHeadless" data-i18n="sim.desc.headless"></small>
+              </li>
+            </ul>
+          </fieldset>
+          <div class="controls-tools">
             <button
               type="button"
               id="btnReset"
-              class="contrast outline"
+              class="btn ghost-ink"
+              disabled
               data-i18n="btn.reset"
               data-i18n-attr="title:btn.reset.title"
             ></button>
-          </li>
-        </ul>
-        <ul>
-          <li>
-            <div role="group" class="lang" data-i18n-attr="aria-label:lang.label">
-              <button type="button" data-lang="en" lang="en">EN</button>
-              <button type="button" data-lang="fr" lang="fr" class="outline">FR</button>
-            </div>
-          </li>
-        </ul>
-      </nav>
-    </header>
-
-    <main class="container">
-      <hgroup class="intro">
-        <p data-i18n-html="lead"></p>
-        <p><mark id="modeBadge">…</mark> <small id="modeNote"></small></p>
-      </hgroup>
-
-      <!-- Score -->
-      <article class="hero" aria-labelledby="h-score">
-        <div class="hero-num"><span id="gaugeVal">–</span><small>/100</small></div>
-        <div>
-          <h2 id="h-score">
-            <span data-i18n="hero.title"></span> <span id="verdict" class="verdict">…</span>
-          </h2>
-          <progress
-            id="gauge"
-            value="0"
-            max="100"
-            data-i18n-attr="aria-label:gauge.aria"
-          ></progress>
-          <p data-i18n-html="hero.desc"></p>
-          <p id="simNote" class="sim-note"></p>
-        </div>
-      </article>
-
-      <!-- Pourquoi ce score -->
-      <article aria-labelledby="h-why">
-        <header>
-          <h2 id="h-why" data-i18n="why.title"></h2>
-          <p data-i18n="why.desc"></p>
-        </header>
-        <div id="rules" class="rules"></div>
-      </article>
-
-      <!-- Infos collectées -->
-      <article aria-labelledby="h-info">
-        <header><h2 id="h-info" data-i18n="info.title"></h2></header>
-        <div id="info" class="tiles"></div>
-        <footer>
-          <button type="button" id="btnIp" class="secondary outline" data-i18n="ip.btn"></button>
-          <small id="ipOut" data-i18n="ip.note"></small>
-        </footer>
-      </article>
-
-      <!-- Comportement -->
-      <article aria-labelledby="h-beh">
-        <header><h2 id="h-beh" data-i18n="beh.title"></h2></header>
-        <div class="grid">
-          <div>
-            <h3 data-i18n="mouse.title"></h3>
-            <canvas
-              id="mouseCv"
-              width="520"
-              height="260"
-              data-i18n-attr="aria-label:mouse.aria"
-            ></canvas>
-            <small><span data-i18n="mouse.legend"></span> <span id="mouseStats"></span></small>
-          </div>
-          <div>
-            <h3 data-i18n="typing.title"></h3>
-            <label for="typing" data-i18n="typing.label"></label>
-            <textarea
-              id="typing"
-              rows="3"
-              autocomplete="off"
-              data-i18n-attr="placeholder:typing.placeholder"
-            ></textarea>
-            <canvas
-              id="keyCv"
-              width="520"
-              height="150"
-              data-i18n-attr="aria-label:keys.aria"
-            ></canvas>
-            <small
-              ><i class="swatch dwell"></i><span data-i18n="keys.legend"></span> ·
-              <i class="swatch flight"></i><span data-i18n="keys.legend2"></span>.
-              <span id="keyStats"></span
-            ></small>
+            <button
+              type="button"
+              id="btnClear"
+              class="btn ghost-ink"
+              data-i18n="clear.btn"
+              data-i18n-attr="title:clear.title"
+            ></button>
           </div>
         </div>
+        <p id="simNote" class="sim-note" role="status"></p>
+
+        <section class="attempts" aria-labelledby="h-atk">
+          <h3 id="h-atk" class="col-h" data-i18n="atk.title"></h3>
+          <p class="fine muted" data-i18n="atk.desc"></p>
+          <ul class="attacks">
+            <li>
+              <button
+                type="button"
+                id="btnReplay"
+                class="btn ghost-ink"
+                disabled
+                aria-describedby="atkReplay"
+                data-i18n="btn.replay"
+              ></button>
+              <small id="atkReplay"></small>
+            </li>
+            <li>
+              <button
+                type="button"
+                id="btnForge"
+                class="btn ghost-ink"
+                aria-describedby="atkForge"
+                data-i18n="btn.forge"
+              ></button>
+              <small id="atkForge" data-i18n="atk.forge"></small>
+            </li>
+            <li>
+              <button
+                type="button"
+                id="btnHoney"
+                class="btn ghost-ink"
+                aria-describedby="atkHoney"
+                data-i18n="btn.honey"
+              ></button>
+              <small id="atkHoney" data-i18n="atk.honey"></small>
+            </li>
+          </ul>
+        </section>
       </article>
 
-      <!-- Formulaire -->
-      <article aria-labelledby="h-form">
-        <header><h2 id="h-form" data-i18n="form.title"></h2></header>
-        <form id="form" autocomplete="off">
-          <label for="name" data-i18n="form.name"></label>
-          <input id="name" name="name" type="text" data-i18n-attr="placeholder:form.name.ph" />
-          <small data-i18n="form.hint"></small>
-          <!-- Honeypot : invisible pour un humain, rempli par les bots qui remplissent tous les champs -->
-          <div class="hp" aria-hidden="true">
-            <label for="website" data-i18n="form.hp"></label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-          <input type="hidden" id="cf_token" name="cf_token" />
-          <div class="actions">
-            <button type="submit" id="btnSubmit" data-i18n="btn.submit"></button>
-            <button
-              type="button"
-              id="btnReplay"
-              class="secondary outline"
-              disabled
-              data-i18n="btn.replay"
-            ></button>
-            <button
-              type="button"
-              id="btnForge"
-              class="secondary outline"
-              data-i18n="btn.forge"
-            ></button>
-            <button
-              type="button"
-              id="btnHoney"
-              class="secondary outline"
-              data-i18n="btn.honey"
-            ></button>
-          </div>
-        </form>
-        <div id="result" aria-live="polite"></div>
-      </article>
+      <!-- Feuillets annexes -->
+      <div class="wrap sheets">
+        <h2 class="sheets-h" data-i18n="sheets.title"></h2>
 
-      <!-- Jeton -->
-      <article aria-labelledby="h-tok">
-        <header>
+        <section class="sheet sheet-token" aria-labelledby="h-tok">
           <h2 id="h-tok" data-i18n="token.title"></h2>
           <p><span data-i18n="token.desc"></span> <span id="powStatus"></span></p>
-        </header>
-        <div class="grid">
-          <pre id="tokenJson" tabindex="0"></pre>
-          <div>
-            <ul data-i18n-html="token.items"></ul>
-            <small id="tokenSizeLine"></small>
+          <div class="token-grid">
+            <pre id="tokenJson" tabindex="0"></pre>
+            <div>
+              <ul data-i18n-html="token.items"></ul>
+              <small id="tokenSizeLine"></small>
+            </div>
           </div>
-        </div>
-      </article>
+        </section>
 
-      <!-- Pédagogie -->
-      <article aria-labelledby="h-how">
-        <header><h2 id="h-how" data-i18n="how.title"></h2></header>
-        <div data-i18n-html="how.html"></div>
-      </article>
+        <section class="sheet prose" aria-labelledby="h-int">
+          <h2 id="h-int" data-i18n="int.title"></h2>
+          <p data-i18n-html="int.desc"></p>
+          <pre><code>&lt;form method="post" action="/contact" data-turing-trace&gt;…&lt;/form&gt;
+&lt;script type="module" src="https://turing-trace.example.org/widget.js"&gt;&lt;/script&gt;</code></pre>
+          <p class="links">
+            <a data-i18n="int.guide" data-i18n-attr="href:int.guide.href"></a>
+            <a href="https://github.com/floriancerizay/turing-trace" data-i18n="int.repo"></a>
+          </p>
+        </section>
+
+        <section class="sheet prose sheet-how" aria-labelledby="h-how">
+          <h2 id="h-how" data-i18n="how.title"></h2>
+          <div data-i18n-html="how.html"></div>
+          <div id="howMode"></div>
+          <div data-i18n-html="how.a11y"></div>
+        </section>
+      </div>
     </main>
 
-    <footer class="container"><small data-i18n="footer"></small></footer>
+    <footer class="wrap foot"><small data-i18n="footer"></small></footer>
 
     <!-- Mode labo : panneau latéral rétractable -->
-    <button
-      type="button"
-      id="labToggle"
-      class="lab-tab"
-      aria-expanded="false"
-      aria-controls="labPanel"
-      data-i18n="lab.tab"
-    ></button>
     <aside id="labPanel" class="lab-panel" aria-labelledby="h-lab" hidden>
       <div class="lab-head">
         <h2 id="h-lab" data-i18n="lab.title"></h2>
-        <span class="lab-score" aria-live="polite"
+        <span class="lab-score"
           ><span data-i18n="lab.score"></span> <strong id="labScore">–</strong>
           <span id="labVerdict" class="verdict"></span
         ></span>
         <button
           type="button"
           id="labClose"
-          class="secondary outline close-btn"
+          class="btn ghost-ink close-btn"
           data-i18n-attr="aria-label:lab.close"
         >
-          ×
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" fill="none" />
+          </svg>
         </button>
       </div>
       <small data-i18n="lab.desc"></small>
@@ -251,12 +380,7 @@
         <input id="thr" type="range" min="0" max="100" value="60"
       /></label>
       <div id="lab" class="lab"></div>
-      <button
-        type="button"
-        id="btnLabReset"
-        class="secondary outline"
-        data-i18n="lab.reset"
-      ></button>
+      <button type="button" id="btnLabReset" class="btn ghost-ink" data-i18n="lab.reset"></button>
     </aside>
 
     <script type="module" src="js/main.js"></script>

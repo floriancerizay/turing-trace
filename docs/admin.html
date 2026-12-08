@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-key="adm.metaTitle">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,17 +18,7 @@
               ><img src="logo.svg" alt="" width="30" height="30" />Turing Trace</strong
             >
           </li>
-        </ul>
-        <ul>
-          <li><a href="./" data-i18n="adm.back"></a></li>
-        </ul>
-        <ul>
-          <li>
-            <div role="group" class="lang" data-i18n-attr="aria-label:lang.label">
-              <button type="button" data-lang="en" lang="en">EN</button>
-              <button type="button" data-lang="fr" lang="fr" class="outline">FR</button>
-            </div>
-          </li>
+          <li><a class="back" href="./" data-i18n="adm.back"></a></li>
         </ul>
       </nav>
     </header>
@@ -38,46 +28,86 @@
         <h1 data-i18n="adm.title"></h1>
         <p data-i18n="adm.desc"></p>
       </hgroup>
+      <p><a data-i18n="adm.guide" data-i18n-attr="href:adm.guide.href"></a></p>
 
-      <form id="loginForm" class="admin-login">
+      <form id="loginForm" class="admin-login" novalidate>
+        <!-- Champ d'identifiant masqué : permet aux gestionnaires de mots de passe d'associer le jeton -->
+        <input type="text" name="username" autocomplete="username" value="admin" hidden />
         <label for="token" data-i18n="adm.token"></label>
         <div role="group">
-          <input id="token" type="password" autocomplete="off" required />
-          <button type="submit" data-i18n="adm.load"></button>
+          <input
+            id="token"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            autofocus
+            aria-describedby="tokenHint error"
+          />
+          <button type="submit" id="btnLoad" data-i18n="adm.load"></button>
         </div>
-        <small id="error" class="admin-error" role="alert"></small>
+        <small id="tokenHint" data-i18n="adm.token.hint"></small>
       </form>
 
+      <div id="session" class="admin-session" hidden>
+        <span data-i18n="adm.connected"></span>
+        <button type="button" id="btnRefresh" class="secondary" data-i18n="adm.refresh"></button>
+        <button
+          type="button"
+          id="btnForget"
+          class="secondary outline"
+          data-i18n="adm.forget"
+        ></button>
+      </div>
+      <p id="error" class="admin-error" role="alert"></p>
+      <p id="status" class="sr" role="status"></p>
+
       <section id="results" hidden>
-        <p id="observeNote" class="admin-observe" role="status" hidden data-i18n="adm.observe"></p>
-        <p><small id="windowNote"></small></p>
-        <div class="grid admin-cards">
-          <article>
-            <header data-i18n="adm.total"></header>
-            <p class="admin-num" id="total">–</p>
-          </article>
-          <article>
-            <header data-i18n="adm.accepted"></header>
-            <p class="admin-num" id="accepted">–</p>
-          </article>
-          <article>
-            <header data-i18n="adm.rate"></header>
-            <p class="admin-num" id="rate">–</p>
-          </article>
-        </div>
-        <article>
-          <header data-i18n="adm.histogram"></header>
-          <div id="histogram" class="admin-bars"></div>
-        </article>
-        <div class="grid">
-          <article>
-            <header data-i18n="adm.rules"></header>
-            <div id="rules" class="admin-bars"></div>
-          </article>
-          <article>
-            <header data-i18n="adm.steps"></header>
-            <div id="steps" class="admin-bars"></div>
-          </article>
+        <p id="observeNote" class="admin-observe" hidden data-i18n="adm.observe"></p>
+        <p id="meta" class="admin-meta"></p>
+        <p id="stale" class="admin-stale" hidden></p>
+        <div class="admin-data">
+          <div id="empty" class="admin-empty" hidden></div>
+          <div id="charts">
+            <div class="admin-kpis">
+              <article class="lead">
+                <h2 id="refusedLabel"></h2>
+                <p class="admin-num" id="refused">–</p>
+                <small class="admin-sub" id="refusedShare"></small>
+              </article>
+              <article>
+                <h2 id="acceptedLabel"></h2>
+                <p class="admin-num" id="accepted">–</p>
+                <small class="admin-sub" id="acceptedShare"></small>
+              </article>
+              <article>
+                <h2 data-i18n="adm.total"></h2>
+                <p class="admin-num" id="total">–</p>
+              </article>
+            </div>
+            <article aria-labelledby="h-hist">
+              <header>
+                <h2 id="h-hist" data-i18n="adm.histogram"></h2>
+                <p id="histDesc" class="admin-desc"></p>
+                <ul id="legend" class="admin-legend"></ul>
+              </header>
+              <div id="histogram"></div>
+              <p id="unscoredNote" class="admin-desc" hidden data-i18n="adm.unscored.desc"></p>
+            </article>
+            <div class="grid">
+              <article aria-labelledby="h-rules">
+                <header>
+                  <h2 id="h-rules" data-i18n="adm.rules"></h2>
+                  <p class="admin-desc" data-i18n="adm.rules.desc"></p>
+                </header>
+                <div id="rules"></div>
+              </article>
+              <article aria-labelledby="h-steps">
+                <header><h2 id="h-steps" data-i18n="adm.steps"></h2></header>
+                <div id="steps"></div>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
     </main>

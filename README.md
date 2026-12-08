@@ -2,9 +2,7 @@
 
 # Turing Trace
 
-English · [Français](README.fr.md)
-
-A CAPTCHA with no test to pass. The browser collects signals (hardware, mouse, touch and keyboard behavior, signs of automation), turns them into a score from 0 to 100, and an Express server checks everything before accepting the form.
+A CAPTCHA with no test to pass. The browser collects signals (hardware, mouse, touch and keyboard behavior, signs of automation) and turns them into a score from 0 to 100. An Express server checks everything again before accepting the form.
 
 ## Getting started
 
@@ -14,22 +12,18 @@ npm start          # http://localhost:3000
 npm test
 ```
 
-In production, set `CAPTCHA_SECRET` and, behind a reverse proxy, `TRUST_PROXY`. For a first deployment, `OBSERVE=1` logs decisions without blocking anyone, so you can tune the thresholds on real traffic. All options are described in the [configuration guide](guide/configuration.md).
-
-MIT license.
+In production, set `CAPTCHA_SECRET`, plus `TRUST_PROXY` behind a reverse proxy. Start with `OBSERVE=1`: decisions are logged, nobody is blocked, and you can tune the thresholds on real traffic.
 
 ## Protecting a form
 
-On the page, add `data-turing-trace` to the form and load the widget from your Turing Trace server:
+Mark the form and load the widget from your Turing Trace server. Then allow your site with `ALLOWED_ORIGINS=https://mysite.com`:
 
 ```html
 <form method="post" action="/contact" data-turing-trace>...</form>
 <script type="module" src="https://turing-trace.example.org/widget.js"></script>
 ```
 
-Allow this site on the Turing Trace side with `ALLOWED_ORIGINS=https://mysite.com`. Without it, the browser blocks the widget and the form is sent without a token.
-
-On the backend, the middleware rejects requests without a valid token. The package is not published on npm: copy `lib/middleware.js` (a single file with no dependencies) or install it from the repository (see the [integration guide](guide/integration.md)).
+On the backend, the middleware rejects requests without a valid token. It is not on npm: copy `lib/middleware.js`, a single file with no dependencies.
 
 ```js
 import { requireHuman } from './middleware.js';
@@ -46,18 +40,14 @@ A complete example is in `examples/site/` (`npm run example`).
 
 ## Limits
 
-Anything computed by the browser can be forged by someone who has read the code. The server checks that the signals agree with each other and recomputes behavior itself from raw data, but it cannot prove they are true. Signed challenges, proof of work and rate limits make an attack more expensive without making it impossible. What is blocked and what still gets through is detailed in the [security guide](guide/security.md).
+Anything the browser computes can be forged by someone who has read the code. The server checks that the signals agree with each other, not that they are true. Fingerprints can identify a browser: inform your visitors and keep only the score.
 
-Fingerprints can identify a browser: inform your visitors and keep only the score.
+## Guides
 
-## Going further
+- [Configuration](guide/configuration.md): variables, proxy, secret rotation, storage, statistics
+- [Integration](guide/integration.md): widget, events, outages, middleware, verification API
+- [Verification](guide/verification.md): what the server checks, mobile, AI agents, step-up
+- [Security](guide/security.md): what gets through, attack script, privacy, accessibility
+- [Development](guide/development.md): code layout, widget build, demo, tests
 
-- [Configuration](guide/configuration.md): variables, proxy, secret rotation, SQLite storage, statistics, security headers
-- [Integration](guide/integration.md): widget, events, service outage, middleware, verification API
-- [Verification](guide/verification.md): the server's checks, mobile, AI agents, extra verification
-- [Security](guide/security.md): limits, penetration tests, privacy, accessibility
-- [Development](guide/development.md): code layout, translations, GitHub Pages demo, tests
-
-## License
-
-MIT (see `LICENSE`).
+MIT license (see `LICENSE`).

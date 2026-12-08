@@ -116,8 +116,10 @@ export function createApp({
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 
   // Limiteur de débit à fenêtre glissante (RATE_LIMIT requêtes par minute et par client), dans le stockage.
+  // /api/stats a son propre compteur : l'administrateur qui actualise n'épuise pas le quota des visiteurs, et inversement.
   app.use('/api', (req, res, next) => {
-    const n = store.add('rate', keyOf(req), Date.now(), 60_000);
+    const bucket = req.path === '/stats' ? 'rate-stats' : 'rate';
+    const n = store.add(bucket, keyOf(req), Date.now(), 60_000);
     return n > rateLimit ? res.status(429).json({ ok: false, error: 'Trop de requêtes' }) : next();
   });
 
@@ -216,7 +218,10 @@ export function createApp({
       const given = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
       if (!crypto.timingSafeEqual(digest(given), digest(adminToken)))
         return res.status(401).json({ error: 'unauthorized' });
-      res.set('Cache-Control', 'no-store').json({ ...stats.summary(), observe });
+      // Seuil et bande du palier : la page d'administration colore l'histogramme selon l'issue de chaque score.
+      res
+        .set('Cache-Control', 'no-store')
+        .json({ ...stats.summary(), observe, minScore, stepUpRelax: LIMITS.stepUpRelax });
     });
   }
 

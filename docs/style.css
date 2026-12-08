@@ -3,10 +3,11 @@
 :root {
   --ok: var(--pico-ins-color);
   --bad: var(--pico-del-color);
-  --warn: #b7791f;
+  --warn: #8a5a00; /* 5,9:1 sur blanc : lisible en texte courant */
   --c-dwell: #3b6fd8;
   --c-flight: #c27c0e;
   --pico-font-size: 100%;
+  --measure: 70ch;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -16,6 +17,40 @@
   }
 }
 
+/* Surfaces du navigateur : sélection et anneau de focus aux couleurs de la page. */
+::selection {
+  background: color-mix(in srgb, var(--pico-primary) 28%, transparent);
+}
+:is(a, button, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--pico-primary);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+small {
+  text-wrap: pretty;
+}
+
+/* Liens d'évitement : visibles seulement au focus clavier. */
+.skip a {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 40;
+  padding: 0.4rem 0.8rem;
+  background: var(--pico-background-color);
+  border: 1px solid var(--pico-primary);
+  border-radius: var(--pico-border-radius);
+}
+.skip a:focus {
+  top: 0.5rem;
+}
+
 /* Bandeau fixe */
 .bar {
   position: sticky;
@@ -23,9 +58,6 @@
   z-index: 30;
   background: var(--pico-background-color);
   border-bottom: 1px solid var(--pico-muted-border-color);
-}
-.bar nav {
-  flex-wrap: wrap;
 }
 .bar nav ul {
   margin-block: 0;
@@ -39,23 +71,23 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 .brand img {
   display: block;
+}
+.bar-score {
+  white-space: nowrap;
 }
 .bar-score strong {
   font-size: 1.35rem;
   font-variant-numeric: tabular-nums;
 }
-.bar-btns button,
-.lang button {
+.bar button {
   padding: 0.3rem 0.7rem;
   font-size: 0.85rem;
-}
-.lang {
   margin: 0;
 }
-/* Petit écran : une rangée pour le titre, le score et la langue, une seconde défilante pour les simulations. */
 #barScore.human {
   color: var(--ok);
 }
@@ -65,25 +97,8 @@
 #barScore.bot {
   color: var(--bad);
 }
-@media (max-width: 768px) {
-  .bar nav {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-  .bar nav > ul:first-child {
-    flex: 1;
-    min-width: 0;
-  }
-  .bar-btns {
-    order: 3;
-    flex: 1 0 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.35rem;
-  }
-  .bar-btns button {
-    white-space: nowrap;
-  }
+.bar .back {
+  font-size: 0.9rem;
 }
 @media (max-width: 576px) {
   #barVerdict {
@@ -92,12 +107,28 @@
   .brand {
     font-size: 1rem;
   }
+  .bar nav li {
+    padding-inline: 0.35rem;
+  }
 }
 
 .intro {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  max-width: var(--measure);
 }
-.intro mark {
+.intro h1 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.1rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.intro p {
+  font-size: 1.05rem;
+}
+.mode {
+  margin-bottom: var(--pico-block-spacing-vertical);
+}
+.mode mark {
   font-size: 0.8rem;
 }
 
@@ -122,8 +153,40 @@
 .hero h2 {
   margin-bottom: 0.5rem;
 }
-.hero progress {
-  margin-bottom: 0.75rem;
+.hero p {
+  max-width: var(--measure);
+}
+/* Jauge et repère de seuil */
+.gauge {
+  position: relative;
+  margin-bottom: 1.6rem;
+}
+.gauge progress {
+  margin-bottom: 0;
+}
+.gauge-thr {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 2px;
+  margin-left: -1px;
+}
+/* Le trait est un pseudo-élément : le libellé, placé dessous, garde le fond de la carte. */
+.gauge-thr::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pico-color);
+}
+.gauge-thr > span {
+  position: absolute;
+  top: calc(100% + 0.15rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--pico-muted-color);
+  white-space: nowrap;
 }
 progress.human {
   accent-color: var(--ok);
@@ -151,6 +214,25 @@ progress.suspect::-moz-progress-bar {
 }
 progress.bot::-moz-progress-bar {
   background: var(--bad);
+}
+/* Simulations : boutons bascule près du score qu'ils modifient */
+.sims {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+}
+/* Légende flottante : elle devient un élément de la grille flex, sur sa propre ligne. */
+.sims legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--pico-muted-color);
 }
 .sim-note {
   color: var(--warn);
@@ -182,7 +264,17 @@ progress.bot::-moz-progress-bar {
   color: var(--bad);
 }
 
-/* Règles */
+/* Règles : déclenchées d'abord, réussies repliées */
+.rules-sum {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.rules-sum.bad {
+  color: var(--bad);
+}
+.rules-sum.ok {
+  color: var(--ok);
+}
 .rules .grp {
   margin: 1.25rem 0 0.25rem;
   font-size: 0.75rem;
@@ -190,24 +282,48 @@ progress.bot::-moz-progress-bar {
   letter-spacing: 0.06em;
   color: var(--pico-muted-color);
 }
-.rules details {
+.rules details.passed {
+  margin-top: 1rem;
+  border-bottom: none;
+}
+.rules details.passed > summary {
+  color: var(--pico-muted-color);
+}
+.rule {
   margin: 0;
   padding: 0.45rem 0.75rem;
   border-bottom: 1px solid var(--pico-muted-border-color);
-  border-left: 3px solid transparent;
 }
-.rules details.hit {
-  border-left-color: var(--bad);
-  background: color-mix(in srgb, var(--bad) 7%, transparent);
+.rule.hit {
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
 }
-.rules summary {
+.rule > summary {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.6rem;
   align-items: baseline;
   margin: 0;
+  line-height: 1.4;
 }
-.rules summary::after {
+.rule > summary::after {
   display: none;
+}
+/* Chevron de dépliage, repris de Pico, placé en tête de ligne */
+.rule > summary::before {
+  content: '';
+  flex: 0 0 auto;
+  align-self: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--pico-icon-chevron) center / 0.9rem auto no-repeat;
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease-out;
+}
+.rule[open] > summary::before {
+  transform: none;
+}
+.rule > summary:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .rules .name {
   flex: 1;
@@ -216,6 +332,7 @@ progress.bot::-moz-progress-bar {
   color: var(--pico-muted-color);
   font-size: 0.8rem;
   margin-left: 0.35rem;
+  line-height: 1.4;
 }
 .rules .pts {
   font-variant-numeric: tabular-nums;
@@ -223,14 +340,15 @@ progress.bot::-moz-progress-bar {
   text-align: right;
   color: var(--pico-muted-color);
 }
-.rules details.hit .pts {
+.rule.hit .pts {
   color: var(--bad);
   font-weight: 600;
 }
-.rules details p {
-  margin: 0.4rem 0 0.2rem;
+.rule p {
+  margin: 0.4rem 0 0.2rem 1.5rem;
   font-size: 0.9rem;
   color: var(--pico-muted-color);
+  max-width: var(--measure);
 }
 
 /* Infos collectées */
@@ -238,6 +356,13 @@ progress.bot::-moz-progress-bar {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1rem 1.5rem;
+}
+#info details.more {
+  margin: 1.25rem 0 0;
+}
+#info details.more > summary {
+  color: var(--pico-primary);
+  margin-bottom: 1rem;
 }
 .tile h3 {
   font-size: 0.8rem;
@@ -261,7 +386,8 @@ progress.bot::-moz-progress-bar {
 }
 .tile dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 .tile img {
   max-width: 100%;
@@ -309,12 +435,53 @@ canvas {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin-top: 1rem;
 }
 .actions button {
   width: auto;
   margin: 0;
+}
+.attacks {
+  margin: 1.75rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+.attacks legend {
+  font-weight: 600;
+  float: left;
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+.attacks > p {
+  clear: both;
+  font-size: 0.9rem;
+  color: var(--pico-muted-color);
+  max-width: var(--measure);
+  margin-bottom: 0.75rem;
+}
+.attacks ul {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.attacks li {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0;
+}
+.attacks li small {
+  color: var(--pico-muted-color);
+}
+@media (max-width: 576px) {
+  .attacks li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
 }
 .hp {
   position: absolute;
@@ -324,15 +491,32 @@ canvas {
   height: 1px;
   overflow: hidden;
 }
+#resultStatus:not(:empty) {
+  margin-top: 1.25rem;
+}
+.final {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.final.ok {
+  color: var(--ok);
+}
+.final.ko {
+  color: var(--bad);
+}
+.hint {
+  margin-bottom: 0.5rem;
+  max-width: var(--measure);
+}
 .steps {
   list-style: none;
   padding: 0;
-  margin: 1rem 0 0.5rem;
+  margin: 0.75rem 0 0.5rem;
 }
 .steps li {
   list-style: none;
   display: grid;
-  grid-template-columns: 7.5rem 1fr;
+  grid-template-columns: 8.5rem 1fr;
   gap: 0.75rem;
   padding: 0.3rem 0;
   border-bottom: 1px solid var(--pico-muted-border-color);
@@ -350,25 +534,44 @@ canvas {
 .steps .ko .st {
   color: var(--bad);
 }
-.steps .na {
+.steps .na,
+.steps .skip {
   color: var(--pico-muted-color);
 }
-.final {
-  font-weight: 700;
-}
-.final.ok {
-  color: var(--ok);
-}
-.final.ko {
-  color: var(--bad);
+details.skipped > summary {
+  font-size: 0.9rem;
+  color: var(--pico-muted-color);
 }
 
 pre#tokenJson {
   max-height: 360px;
   overflow: auto;
   font-size: 0.75rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-all;
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
+/* Textes longs : largeur de ligne lisible */
+.prose p,
+.prose li,
+.prose h3 {
+  max-width: var(--measure);
+}
+.prose pre {
+  font-size: 0.8rem;
+}
+.prose pre code {
+  padding: 0.75rem 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   margin: 0;
 }
 
@@ -386,12 +589,16 @@ pre#tokenJson {
   padding: 1rem 1.25rem;
   overflow-y: auto;
   transform: translateX(100%);
-  transition: transform 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   visibility: hidden;
 }
 .lab-panel.open {
   transform: none;
   visibility: visible;
+}
+#labToggle[aria-expanded='true'] {
+  background: var(--pico-secondary-background);
+  color: var(--pico-secondary-inverse);
 }
 .lab-head {
   display: flex;
@@ -412,41 +619,26 @@ pre#tokenJson {
 .close-btn {
   width: auto;
   margin: 0;
-  padding: 0.1rem 0.6rem;
-  font-size: 1.2rem;
-  line-height: 1.2;
+  padding: 0.45rem;
+  line-height: 0;
 }
 .lab-thr {
   margin-top: 1rem;
   font-weight: 600;
 }
 .lab label {
-  font-size: 0.85rem;
-  margin-bottom: 0;
-}
-.lab label > span {
   display: flex;
   justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0;
 }
 .lab input[type='range'] {
   margin-bottom: 0.6rem;
 }
-.lab-tab {
-  position: fixed;
-  right: 0;
-  top: 40%;
-  z-index: 19;
-  width: auto;
-  border-radius: var(--pico-border-radius) 0 0 var(--pico-border-radius);
-  padding: 0.8rem 0.45rem;
-  writing-mode: vertical-rl;
-  margin: 0;
-}
-.lab-tab[aria-expanded='true'] {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .lab-panel {
+  .lab-panel,
+  .rule > summary::before {
     transition: none;
   }
 }
@@ -464,43 +656,190 @@ body > footer {
   white-space: nowrap;
 }
 
-/* Page d'administration */
+/* Boutons du contenu de la page : plus compacts que le style par défaut de Pico (le bandeau a déjà les siens). */
+/* :is() donne au sélecteur la spécificité de l'argument le plus fort : il passe devant [type=submit] de Pico. */
+main :is(button, [type='submit'], [type='button']),
+.lab-panel :is(button, [type='button']):not(.close-btn) {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  width: auto;
+  margin-bottom: 0;
+}
+
+/* Écran tactile : cibles d'au moins 44 px */
+@media (pointer: coarse) {
+  .bar button,
+  main :is(button, [type='submit'], [type='button']),
+  .lab-panel :is(button, [type='button']) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* ── Page d'administration ─────────────────────────────────────────────── */
 .admin-observe {
   padding: 0.6rem 0.9rem;
-  border-left: 3px solid var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: var(--pico-border-radius);
   background: color-mix(in srgb, var(--warn) 10%, transparent);
+  max-width: var(--measure);
 }
 .admin-login {
   max-width: 32rem;
 }
 .admin-error {
   color: var(--bad);
+  display: block;
 }
 .admin-error:empty {
   display: none;
 }
+.admin-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.admin-session > span {
+  color: var(--ok);
+  font-weight: 600;
+}
+.admin-session button {
+  margin: 0;
+}
+.admin-meta {
+  color: var(--pico-muted-color);
+  margin-bottom: 1rem;
+}
+.admin-stale {
+  color: var(--warn);
+  font-weight: 600;
+}
+#results.stale .admin-data {
+  opacity: 0.45;
+}
+#results h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+/* Trois chiffres côte à côte, même sur mobile */
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pico-grid-column-gap, 1rem);
+  margin-bottom: var(--pico-block-spacing-vertical);
+}
+.admin-kpis article {
+  margin: 0;
+}
+.admin-kpis article.lead {
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
+}
 .admin-num {
   font-size: 2rem;
   font-weight: 700;
-  margin: 0;
+  line-height: 1.1;
+  margin: 0.25rem 0 0;
   font-variant-numeric: tabular-nums;
 }
-.admin-cards {
-  margin-bottom: var(--pico-block-spacing-vertical, 1rem);
+.lead .admin-num {
+  color: var(--bad);
 }
-.admin-cards article {
-  margin-bottom: 0;
+.admin-sub {
+  color: var(--pico-muted-color);
+  font-size: 0.85rem;
 }
-.admin-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 40%) 1fr 3rem;
-  gap: 0.75rem;
+@media (max-width: 576px) {
+  .admin-kpis {
+    gap: 0.5rem;
+  }
+  .admin-kpis article {
+    padding: 0.6rem;
+  }
+  .admin-num {
+    font-size: 1.4rem;
+  }
+  .admin-kpis h2 {
+    font-size: 0.8rem;
+  }
+}
+.admin-desc {
+  font-size: 0.88rem;
+  color: var(--pico-muted-color);
+  max-width: var(--measure);
+  margin: 0.25rem 0 0;
+}
+.admin-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--pico-muted-color);
+}
+.admin-legend li {
+  list-style: none;
+  margin: 0;
+  display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0;
+  gap: 0.35rem;
+}
+.admin-legend i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+/* Barres : tableau (lisible par les lecteurs d'écran), mis en forme en grille */
+table.admin-bars {
+  width: 100%;
+  margin: 0;
   font-size: 0.88rem;
 }
-.admin-label {
-  overflow-wrap: anywhere;
+.admin-bars :is(th, td) {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border: none;
+  background: none;
+  vertical-align: middle;
+}
+.admin-bars thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.admin-bars th {
+  font-weight: 400;
+  width: 13rem;
+  overflow-wrap: break-word;
+}
+.admin-bars th details {
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.admin-bars th details summary {
+  line-height: 1.4;
+}
+.admin-bars th details p {
+  font-size: 0.85rem;
+  color: var(--pico-muted-color);
+  margin: 0.3rem 0 0;
+}
+.admin-bars td.admin-value {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  width: 6.5rem;
+  padding-right: 0;
+}
+.admin-value small {
+  color: var(--pico-muted-color);
+  margin-left: 0.35rem;
 }
 .admin-track {
   display: block;
@@ -515,21 +854,39 @@ body > footer {
   background: var(--pico-primary);
   border-radius: 99px;
 }
-.admin-value {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.admin-fill.ok,
+.admin-legend i.ok {
+  background: var(--ok);
 }
-
-/* Boutons du contenu de la page : plus compacts que le style par défaut de Pico (le bandeau a déjà les siens). */
-/* :is() donne au sélecteur la spécificité de l'argument le plus fort : il passe devant [type=submit] de Pico. */
-main :is(button, [type='submit'], [type='button']),
-.lab-panel :is(button, [type='button']):not(.close-btn) {
-  padding: 0.4rem 0.85rem;
-  font-size: 0.88rem;
-  line-height: 1.4;
-  width: auto;
-  margin-bottom: 0;
+.admin-fill.warn,
+.admin-legend i.warn {
+  background: var(--warn);
 }
-.actions {
-  gap: 0.4rem;
+.admin-fill.bad,
+.admin-legend i.bad {
+  background: var(--bad);
+}
+.admin-bars tr.unscored th {
+  font-style: italic;
+}
+.admin-empty {
+  max-width: var(--measure);
+}
+/* Mobile : libellé au-dessus, barre et nombre en dessous, pour que la barre garde de la largeur. */
+@media (max-width: 576px) {
+  .admin-bars tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.2rem 0;
+  }
+  .admin-bars tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-bottom: 0.1rem;
+  }
+  .admin-bars td.admin-value {
+    width: auto;
+  }
 }

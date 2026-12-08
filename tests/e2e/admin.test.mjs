@@ -22,7 +22,7 @@ after(async () => {
   server?.close();
 });
 
-test('admin : une décision réelle apparaît dans les statistiques ; un mauvais jeton est refusé ; FR/EN', async () => {
+test('admin : une décision réelle apparaît dans les statistiques ; un mauvais jeton est refusé', async () => {
   // une soumission réelle (refusée : headless naïf) pour alimenter le journal
   const visitor = await browser.newPage();
   await visitor.goto(`${base}/?mode=server`);
@@ -55,9 +55,6 @@ test('admin : une décision réelle apparaît dans les statistiques ; un mauvais
   assert.match(await page.textContent('#rules'), /navigator\.webdriver/);
   assert.match(await page.textContent('#steps'), /HTTP headers/); // un headless naïf est refusé dès l'étape des en-têtes
 
-  await page.click('[data-lang="fr"]');
-  assert.match(await page.textContent('h1'), /Statistiques des décisions/);
-  assert.match(await page.textContent('#rules'), /navigator\.webdriver/);
   assert.deepEqual(errs, []);
   await page.close();
 });

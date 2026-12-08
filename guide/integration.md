@@ -1,8 +1,6 @@
-# Integrating Turing Trace into a site
+# Integration
 
-English · [Français](fr/integration.md)
-
-Three lines on the page, one on the backend. A complete example is in `examples/site/`:
+Three lines on the page, one on the backend. To try the full example:
 
 ```bash
 ALLOWED_ORIGINS=http://localhost:4000 npm start
@@ -11,27 +9,29 @@ npm run example    # http://localhost:4000
 
 ## The widget
 
-Add `data-turing-trace` to the form and load the widget from your Turing Trace server:
-
 ```html
 <form method="post" action="/contact" data-turing-trace>...</form>
 <script type="module" src="https://turing-trace.example.org/widget.js"></script>
 ```
 
-Allow this site on the Turing Trace side with `ALLOWED_ORIGINS=https://mysite.com`. Without it, the browser blocks the widget loading (CORS) and the form is sent without a token: your backend's middleware then answers `missing-pass`. The server warns about it at startup when the variable is empty.
+Allow your site with `ALLOWED_ORIGINS=https://mysite.com`. Without it, CORS blocks the widget, the form is sent without a token, and the middleware answers `missing-pass`. The server warns at startup when this variable is empty.
 
-The widget follows the mouse, touch and keystrokes, adds an invisible trap field and prepares the challenge while the user fills in the form. On submit, it has the token verified and then submits the form with a hidden `turing_trace_pass` field.
+While the user fills in the form, the widget:
 
-If your page sends its own data in JavaScript, use `data-turing-trace="event"` and read the token from the `turing-trace:verified` event (`event.detail.pass`).
+- records mouse, touch and keystrokes;
+- adds a hidden trap field;
+- prepares the challenge.
 
-### One file, which you can pin
+On submit, it gets the token verified, then sends the form with a hidden `turing_trace_pass` field. If your page sends its data in JavaScript, use `data-turing-trace="event"` and read `event.detail.pass` from `turing-trace:verified`.
 
-The widget is a single file of about 25 KB (built by `npm run build`), so one network request. Two addresses:
+### Pinning the version
 
-- `/widget.js`: the stable address, which follows the server's updates; cached for 5 minutes;
-- `/dist/widget-<hash>.js`: the name contains the hash of the content, so the file never changes; cached for a year.
+The widget is a single file of about 25 KB, served at two addresses:
 
-To pin the version, read `/dist/manifest.json` (`file` and `integrity`) and copy them into the tag:
+- `/widget.js` follows server updates and is cached for 5 minutes;
+- `/dist/widget-<hash>.js` never changes and is cached for a year.
+
+To pin it, copy `file` and `integrity` from `/dist/manifest.json`:
 
 ```html
 <script
@@ -42,31 +42,22 @@ To pin the version, read `/dist/manifest.json` (`file` and `integrity`) and copy
 ></script>
 ```
 
-If the Turing Trace server were compromised, or the file modified in transit, the browser refuses to run it. The price: at every widget update you must copy the new name and hash. If you have a content security policy, allow the Turing Trace server's origin in `script-src` and `connect-src`. The example site (`examples/site/`) uses the pinned version.
+The browser then refuses a modified file. The cost: you update the name and hash at every release. With a content security policy, allow the Turing Trace origin in `script-src` and `connect-src`.
 
 ### Events
 
-The form emits four:
+| Event                      | When                                                           |
+| -------------------------- | -------------------------------------------------------------- |
+| `turing-trace:verified`    | accepted (`detail.score`, `detail.pass`)                       |
+| `turing-trace:rejected`    | refused; the form is not sent                                  |
+| `turing-trace:stepup`      | borderline score; a step-up check of about a second is running |
+| `turing-trace:unavailable` | the server does not answer, or takes more than 5 seconds       |
 
-| Event                      | When                                                                  |
-| -------------------------- | --------------------------------------------------------------------- |
-| `turing-trace:verified`    | the visitor is accepted (`detail.score`, `detail.pass`)               |
-| `turing-trace:rejected`    | the visitor is refused; the form is not sent                          |
-| `turing-trace:stepup`      | borderline score: an extra verification of about a second is running  |
-| `turing-trace:unavailable` | the Turing Trace server does not answer, or takes more than 5 seconds |
-
-### If the Turing Trace server is down
-
-By default, the form is not sent and the page can warn the visitor (`unavailable` event). With `data-turing-trace-fallback="submit"`, it is sent anyway, without a token; the site's backend then decides (see `failOpen` below).
+When the server is unavailable, the form is not sent by default. With `data-turing-trace-fallback="submit"`, it is sent without a token, and the backend decides (see `failOpen`).
 
 ## The Express middleware
 
-The package is not published on npm. Two ways to use it:
-
-- copy `lib/middleware.js` into your project: it is a single file with no dependencies, and you only need to import it by its path;
-- or, once the repository is published on GitHub, `npm install github:<account>/turing-trace`, then `import { requireHuman } from 'turing-trace/middleware'`.
-
-On the backend, it rejects requests without a valid token:
+The middleware is not published on npm. Either copy `lib/middleware.js`, a single file with no dependencies, or install the repository with `npm install github:<account>/turing-trace` and import `turing-trace/middleware`.
 
 ```js
 import { requireHuman } from './middleware.js';
@@ -79,24 +70,20 @@ app.post(
 );
 ```
 
-It reads the token from `turing_trace_pass` or from the `X-Turing-Trace-Pass` header.
+It reads the token from `turing_trace_pass` or from the `X-Turing-Trace-Pass` header. In observation mode it does not reject on score and sets `req.turingTrace.observed`.
 
-When the Turing Trace server is in observation mode, the token carries `observed`: the middleware does not reject on score and `req.turingTrace.observed` is `true`.
+Options:
 
-Options: `minScore`, `field`, `timeoutMs`, `onReject(req, res, reason)`, `healthUrl`, and `redeem(pass, ip)` to replace the HTTP call when everything runs in the same process.
+- `minScore`, `field`, `timeoutMs`;
+- `onReject(req, res, reason)`;
+- `healthUrl`;
+- `redeem(pass, ip)`, to replace the HTTP call when everything runs in one process.
 
-### If the Turing Trace server does not answer
-
-The request is rejected by default. With `failOpen: true`, it goes through, marked `req.turingTrace.unverified`:
-
-- a token that is present but cannot be verified is accepted;
-- a request without a token is accepted only if the Turing Trace server is genuinely unreachable (probe `GET /api/health`). As long as the service answers, omitting the token is therefore not enough.
-
-It is a trade-off: during an outage, or an attack that makes the service unreachable, the site accepts unverified requests.
+**`failOpen: true`.** If the server does not answer, requests go through, marked `req.turingTrace.unverified`. A token that cannot be verified is accepted. A request without a token is accepted only if `GET /api/health` is also unreachable, so leaving out the token is not enough while the service is up. The trade-off: during an outage or an attack on the service, the site accepts unverified requests.
 
 ## Without the middleware
 
-The pass token is valid for 5 minutes and can be used only once. Your backend verifies it like this:
+A pass token is valid for 5 minutes and usable once. Verify it from your server, never from the browser:
 
 ```bash
 curl -X POST https://turing-trace.example.org/api/siteverify \
@@ -104,6 +91,4 @@ curl -X POST https://turing-trace.example.org/api/siteverify \
   -d '{"pass": "...", "remoteip": "203.0.113.7"}'
 ```
 
-The response is `{"success": true, "score": 87}` or `{"success": false, "error": "..."}`, with one of these errors: `malformed`, `bad-signature`, `expired`, `already-used`, `ip-mismatch`. `remoteip` is optional; if given, it must match the IP that obtained the token.
-
-This call must come from your server, never from the browser.
+The response is `{"success": true, "score": 87}` or `{"success": false, "error": "..."}`. The possible errors are `malformed`, `bad-signature`, `expired`, `already-used` and `ip-mismatch`. `remoteip` is optional; if you give it, it must match the IP that obtained the token.

@@ -1,33 +1,53 @@
-// Traductions EN (par défaut) / FR. Les modules partagés avec le serveur ne produisent que des identifiants et des
+// Textes de l'interface (anglais uniquement). Les modules partagés avec le serveur ne produisent que des identifiants et des
 // paramètres ; tout le texte affiché vit ici.
 
 const EN = {
   'meta.title': 'Turing Trace – invisible CAPTCHA',
   'meta.desc':
     'Invisible CAPTCHA demo: fingerprinting, behavioral biometrics and an explained legitimacy score.',
-  lead: 'An <strong>invisible</strong> CAPTCHA: no test to pass. It observes your browser and the way you interact, then computes a legitimacy score. Everything happens here, in your browser.',
+  h1: 'An invisible CAPTCHA, explained live',
+  lead: 'No test to pass. It observes your browser and the way you interact, then computes a legitimacy score.',
+  'lead.demo': 'Everything is computed here, in your browser.',
+  'lead.server': 'Your browser computes the score; this server checks it again from the raw data.',
+  'skip.test': 'Skip to the typing sample',
+  'skip.form': 'Skip to the form',
+  'mode.connecting': 'Connecting…',
   'mode.demo': 'Demo mode',
   'mode.server': 'Server mode',
   'note.demo': 'Verification simulated in your browser: no security value.',
-  'note.server': 'Real verification by the Express API (HMAC, anti-replay).',
+  'note.server': 'This server checks everything again: signature, single use, recomputed score.',
   'note.insecure':
     'Insecure context: open the page over HTTPS or on localhost (crypto.subtle required).',
-  'btn.bot': 'Simulate bot',
+  'btn.bot': 'Bot',
   'btn.bot.title': 'Simulate a bot: straight mouse path and perfectly regular typing',
-  'btn.headless': 'Simulate headless',
+  'btn.headless': 'Headless browser',
   'btn.headless.title': 'Simulate a headless browser: webdriver, software GPU, 1 core',
-  'btn.reset': 'Back to me',
-  'btn.reset.title': 'Go back to your real browser and behavior',
+  'btn.reset': 'Stop simulating',
+  'btn.reset.title': 'Go back to your real browser and behavior (what you typed is kept)',
   'lang.label': 'Language',
-  'sim.note': 'Synthetic data shown: it is not your browser being observed.',
+  'sim.label': 'Simulate',
+  'sim.note': 'Simulation on ({list}): the data shown is synthetic, not your browser.',
+  'sim.bot': 'bot',
+  'sim.agent': 'AI agent',
+  'sim.headless': 'headless browser',
+  'consumed.note':
+    'The accepted request used your trajectory, and each one counts only once. Move or type to record a new one: the score climbs back.',
+  loading: 'Analyzing your browser…',
   'hero.title': 'Legitimacy score:',
   'hero.desc':
-    'Starts at 100. Every anomaly removes points. Below the threshold of <strong id="thrVal">60</strong>, the request is rejected. Move the mouse and type in the test field to watch the score change.',
+    'Starts at 100. Every anomaly removes points. Below the threshold of <strong id="thrVal">60</strong>, the request is rejected. Move the mouse and type in the <a href="#typing">typing sample</a> to watch the card fill in.',
+  'hero.desc.touch':
+    'Starts at 100. Every anomaly removes points. Below the threshold of <strong id="thrVal">60</strong>, the request is rejected. Swipe, tap and type in the <a href="#typing">typing sample</a> to watch the card fill in.',
   'gauge.aria': 'Legitimacy score',
+  'gauge.thr': 'threshold {n}',
   'why.title': 'Why this score?',
   'why.desc':
-    'One line per rule. Triggered rules are in red; the others are passed tests. Click a line to read the explanation.',
+    'Triggered rules come first, with the points they cost. Open a line to read what it detects.',
+  'why.hits': '{n} {n|anomaly|anomalies} · −{pts} points',
+  'why.none': 'No anomaly: every check passed.',
+  'why.passed': '{n} {n|check|checks} passed',
   'info.title': 'What the browser reveals',
+  'info.more': 'Show {n} more {n|group|groups} of signals',
   'ip.btn': 'Show my public IP',
   'ip.note': 'Calls api.ipify.org only if you click.',
   'ip.loading': 'Requesting api.ipify.org…',
@@ -36,30 +56,65 @@ const EN = {
   'ip.none': 'not requested',
   'beh.title': 'Behavioral biometrics',
   'mouse.title': 'Mouse trajectory',
-  'mouse.aria': 'Mouse trajectory',
+  'mouse.title.touch': 'Touch trajectory',
+  'mouse.aria': 'Pointer trajectory',
   'mouse.empty': 'Move the mouse over the page…',
-  'mouse.legend': 'Color = speed (blue slow, red fast).',
-  'mouse.stats': '{n} points · linearity {lin} · jitter {jit} px · speed CV {cv}',
+  'mouse.empty.touch': 'Swipe across the page…',
+  'mouse.legend':
+    'Thick line: slow hand; thin line: fast hand. Variation = standard deviation ÷ mean: near 0, the movement is mechanical.',
+  'mouse.stats':
+    '{n} {n|point|points} · linearity {lin} (script ≥ 0.985) · jitter {jit} px (script < 0.05) · speed variation {cv} (script < 0.08)',
   'typing.title': 'Keystroke dynamics',
-  'typing.label': 'Test field: write a sentence',
+  'typing.label': 'Write a sentence, naturally',
   'typing.placeholder': 'Type here, naturally…',
   'keys.aria': 'Dwell and flight histogram',
   'keys.empty': 'Type a few keys…',
   'keys.legend': 'dwell (key held down)',
   'keys.legend2': 'flight (between two keys)',
-  'keys.stats': '{n} keys · dwell {dw} ms (CV {dcv}) · flight {fl} ms (CV {fcv})',
+  'keys.stats':
+    '{n} {n|key|keys} · dwell {dw} ms, variation {dcv} · flight {fl} ms, variation {fcv} (script: both < 0.08)',
   'form.title': 'Protected form',
   'form.name': 'Name',
   'form.name.ph': 'Your name',
-  'form.hint':
-    'The typing field above is used as the message. The token is injected automatically into a hidden field.',
+  'form.hint': 'The token goes into a hidden field automatically.',
   'form.hp': 'Do not fill',
-  'btn.submit': 'Send and verify',
+  'btn.submit': 'Submit the card',
   'btn.replay': 'Replay the same token',
   'btn.forge': 'Forge score to 100',
   'btn.honey': 'Fill the trap',
+  'atk.title': 'Try to cheat',
+  'atk.desc':
+    'Each attack sends the form the way a bot might. The verifier trace below shows the step that catches it.',
+  'atk.replay': 'Sends the last token again. A nonce is valid only once.',
+  'atk.forge':
+    'Rewrites the score in the token to 100. The verifier recomputes it from the signals.',
+  'atk.honey': 'Fills the hidden field that only bots see.',
   'res.ok': 'Request accepted (score {s})',
   'res.ko': 'Request rejected',
+  'res.koAt': 'Request rejected · {reason}',
+  'res.skipped': '{n} following {n|check|checks} not evaluated',
+  'res.neterr':
+    'The verification server cannot be reached. Check your connection, then send again.',
+  'res.httperr':
+    'The verification server answered with an error (HTTP {status}). Send again in a moment.',
+  'hint.honeypot': 'Only a bot fills this invisible field. Send again without the trap.',
+  'hint.decode': 'Reload the page to get a new token.',
+  'hint.signature': 'This server did not issue the challenge. Reload the page.',
+  'hint.replay': 'Each token works once. Send the form normally to get a fresh one.',
+  'hint.freshness':
+    'Wait a second after the page loads before sending, or reload the page if the token expired.',
+  'hint.pow': 'Wait for the proof of work to finish, then send again.',
+  'hint.behavior':
+    'The raw behavior data does not match its summary. Reload the page and interact normally.',
+  'hint.ua':
+    'JavaScript reports a different User-Agent from the HTTP header: typical of a disguised browser.',
+  'hint.headers':
+    'The HTTP headers contradict the JavaScript signals: typical of an automated browser.',
+  'hint.reputation': 'This profile or address was validated too often. Wait a few minutes.',
+  'hint.score':
+    'The score in the token does not match its signals: a forged score is always caught.',
+  'hint.threshold': 'Move the mouse or type naturally in the typing sample, then submit again.',
+  'hint.rate': 'Too many requests in a minute. Wait a moment, then send again.',
   'token.title': 'The token, decoded live',
   'token.desc': 'This is what travels in the hidden field: JSON encoded in base64url.',
   'pow.running': 'Proof of work in progress… ({n} attempts)',
@@ -77,11 +132,83 @@ const EN = {
   'lab.reset': 'Reset weights',
   'how.title': 'How it works',
   'how.html':
-    '<ol><li><strong>Collection</strong>: WebGL GPU, cores, memory, screen refresh rate, canvas rendering, audio, fonts, automation indicators.</li><li><strong>Behavior</strong>: a human mouse trembles, accelerates and curves; a script goes straight at constant speed. Same for typing rhythm.</li><li><strong>AI agents</strong>: a browser agent driven by a language model teleports the cursor to element centers and inserts text without typing.</li><li><strong>Consistency</strong>: a fake profile contradicts itself (Windows UA on a Linux platform, mobile without touch…).</li><li><strong>Proof of work</strong>: a light computation makes mass attacks costly.</li><li><strong>Token</strong>: signed challenge, single use, expiring, verified server-side with honeypot and score recomputation.</li></ol><h3>What the system cannot do</h3><p>Any signal computed in the browser can be forged by an attacker who understands the protocol. Server-side recomputation, nonces and proof of work raise the cost of the attack without making it impossible: it is defense in depth, not a guarantee. Here, on GitHub Pages, verification is <strong>simulated in your browser</strong> and has no security value; real verification is done by the repository\'s Express server.</p><h3>Privacy</h3><p>No data leaves this page. Only the "Show my public IP" button calls a third-party service (ipify), at your request. Fingerprints are identifying information: in production, inform your visitors (GDPR / ePrivacy) and keep only the score.</p><h3>Accessibility</h3><p>A keyboard-only or screen-reader user generates no mouse movement. The matching penalty is deliberately light (10 points), and no visual test is imposed.</p>',
-  footer: 'Turing Trace · source code in the repository · educational demo',
+    '<ol><li><strong>Collection</strong>: WebGL GPU, cores, memory, screen refresh rate, canvas rendering, audio, fonts, automation indicators.</li><li><strong>Behavior</strong>: a human mouse trembles, accelerates and curves; a script goes straight at constant speed. Same for typing rhythm.</li><li><strong>AI agents</strong>: a browser agent driven by a language model teleports the cursor to element centers and inserts text without typing.</li><li><strong>Consistency</strong>: a fake profile contradicts itself (Windows UA on a Linux platform, mobile without touch…).</li><li><strong>Proof of work</strong>: a light computation makes mass attacks costly.</li><li><strong>Token</strong>: signed challenge, single use, expiring, verified server-side with honeypot and score recomputation.</li></ol><h3>What the system cannot do</h3><p>Any signal computed in the browser can be forged by an attacker who understands the protocol. Server-side recomputation, nonces and proof of work raise the cost of the attack without making it impossible: it is defense in depth, not a guarantee.</p>',
+  'how.demo':
+    '<p>On this page, verification is <strong>simulated in your browser</strong> and has no security value; real verification is done by the repository\'s Express server.</p><h3>Privacy</h3><p>No data leaves this page. Only the "Show my public IP" button calls a third-party service (ipify), at your request. Fingerprints are identifying information: in production, inform your visitors (GDPR / ePrivacy) and keep only the score.</p>',
+  'how.server':
+    '<p>On this page, verification is real: this server checks the signature, the nonce and the proof of work, and recomputes the score from the raw data.</p><h3>Privacy</h3><p>When you send the form, the token (signals plus raw mouse and keyboard data) goes to this server to be checked. Its decision log keeps no IP address, fingerprint or form content; to spot cloned profiles and bursts, it counts validations per fingerprint hash and per IP over 10 minutes. The "Show my public IP" button calls a third-party service (ipify), at your request. In production, inform your visitors (GDPR / ePrivacy).</p>',
+  'how.a11y':
+    '<h3>Accessibility</h3><p>A keyboard-only or screen-reader user generates no mouse movement. The matching penalty is deliberately light (10 points), and no visual test is imposed.</p>',
+  'int.title': 'Protect your own form',
+  'int.desc':
+    'Mark the form and load the widget from your Turing Trace server. Your backend then checks the pass token with the middleware or <code>/api/siteverify</code>.',
+  'int.guide': 'Read the integration guide',
+  'int.guide.href': 'https://github.com/floriancerizay/turing-trace/blob/main/guide/integration.md',
+  'int.repo': 'Source code on GitHub',
+  'card.title': 'Browser record card',
+  'card.no': 'No.',
+  'card.chars': 'Characteristics',
+  'card.trace': 'Hand trace',
+  'card.prints': 'Browser fingerprints',
+  'card.obs': 'Observations',
+  'card.specimen': 'Typing sample',
+  'card.scale': 'Scale',
+  'card.decision': "Verifier's decision",
+  'card.annex': 'Annexes',
+  'card.render': 'Rendering',
+  'freeze.at': 'recorded at {t}',
+  'state.legend': 'Reading the card',
+  'state.measured': 'measured',
+  'state.inferred': 'inferred',
+  'state.na': 'unavailable',
+  'freeze.btn': 'Freeze the card',
+  'freeze.title': 'Stop updating the values on screen to read them calmly',
+  'freeze.note':
+    'Card frozen: the values no longer move, and submitting sends this frozen state. Simulations are locked until you unfreeze.',
+  'stamp.sim': 'Simulated data',
+  'stamp.frozen': 'Frozen',
+  'sheets.title': 'Beyond the card',
+  'hint.threshold.sim': 'A simulation is on: stop it, then submit again.',
+  'hint.threshold.behavior':
+    'Most of the points were lost on behavior: move the mouse and type naturally in the typing sample, then submit again.',
+  'hint.threshold.machine':
+    'Most of the points were lost on signals from your machine ({list}). Behaving differently will not change them: it is a limit of this system, not a fault on your side.',
+  'fp.note':
+    'Human and still rejected? This system can be wrong. <a href="#h-how">See its limits</a>.',
+  'fp.card':
+    'Your card says “probably a bot” and you are human? Some machines look like bots (virtual machine, software GPU, no speech voices). <a href="#h-how">See the limits</a>.',
+  'form.hint.server':
+    'Submitting sends your signals and your raw mouse and keyboard movements to this server for checking. Nothing that identifies you is kept. <a href="#h-how">Privacy</a>',
+  'form.hint.demo': 'Nothing leaves this page: the verification runs in your browser.',
+  'why.floor': ' (the score stops at 0)',
+  'stamp.k': 'Legitimacy score',
+  'atk.replay.off': 'Submit the card once first: there is no token to replay yet.',
+  'form.name.help': 'Example field, like on a real form. It does not count in the score.',
+  'decision.ok': 'Accepted',
+  'decision.ko': 'Rejected',
+  'decision.meta': 'Card No. {no} · {t}',
+  'decision.stale': 'The card has changed since this decision.',
+  'decision.clear': 'Clear the decision',
+  'decision.trace': "Verifier's trace ({n} {n|step|steps})",
+  'bar.decision.ok': 'accepted',
+  'bar.decision.ko': 'rejected',
+  'bar.decision': 'Last decision:',
+  'sim.desc.bot': 'straight path, perfectly regular typing',
+  'sim.desc.agent': 'cursor teleported to element centers, text inserted without typing',
+  'sim.desc.headless': 'webdriver flag, software GPU, 1 core',
+  'freeze.btn.on': 'Unfreeze the card',
+  'clear.btn': 'Clear my trace',
+  'clear.title':
+    'Erase your recorded movements and keystrokes to start a clean sample (your text stays)',
+  'stamp.frozenAt': 'Frozen · {t}',
+  'annex.desc':
+    'Secondary signal groups. A group that carries an anomaly is unfolded automatically.',
+  'lab.now': '−{n} now',
+  'lab.hits': 'Triggered now',
+  footer: 'Turing Trace · educational demo · MIT license',
 
   'v.human': 'Probably human',
-  'v.suspect': 'Suspicious, but accepted',
+  'v.suspect': 'Uncertain, but accepted',
   'v.bot': 'Probably a bot',
   yes: 'yes',
   no: 'no',
@@ -264,10 +391,11 @@ const EN = {
   'step.rate': 'Rate limit',
   'sd.rate.limit': 'too many requests',
   'sd.skipped': 'not evaluated',
-  'btn.agent': 'Simulate AI agent',
+  'btn.agent': 'AI agent',
   'btn.agent.title':
     'Simulate a browser AI agent: the cursor jumps to element centers, text is inserted without keystrokes, long thinking pauses',
   'st.ok': 'passed',
+  'st.notApplicable': 'not applicable',
   'st.ko': 'failed',
   'st.na': 'not evaluated',
   'st.hit': 'triggered',
@@ -358,7 +486,8 @@ const EN = {
   'hd.brand_mismatch': 'brands {a} in JavaScript, {b} in the header',
   'hd.lang': 'language {a} in JavaScript, {b} in Accept-Language',
   'step.behavior': 'Behavior data matches the declared summary',
-  'sd.behavior.ok': 'summary recomputed from {n} mouse points and {k} key events',
+  'sd.behavior.ok':
+    'summary recomputed from {n} mouse {n|point|points} and {k} key {k|event|events}',
   'sd.behavior.mismatch':
     'the declared {field} summary differs from the raw data it claims to describe',
   'sd.behavior.missing': 'a behavior summary was declared without the raw data to back it',
@@ -377,486 +506,125 @@ const EN = {
     'A real finger covers an area that changes from one point to the next. A contact radius that never changes suggests injected events. Light weight: some devices report a constant radius.',
   'rd.touch_no_contact_area': '{n} points with the same contact radius',
   'i.gestures': 'Touch (swipes / taps)',
-  'touch.stats': '{s} swipes · {t} taps',
+  'touch.stats': '{s} {s|swipe|swipes} · {t} {t|tap|taps}',
   'adm.title': 'Decision statistics',
+  'adm.metaTitle': 'Turing Trace – statistics',
   'adm.desc':
     'Aggregated from the server decision log: no IP address, fingerprint or form content is recorded.',
+  'adm.guide': 'How to read these statistics',
+  'adm.guide.href':
+    'https://github.com/floriancerizay/turing-trace/blob/main/guide/configuration.md#observation-mode',
   'adm.token': 'Admin token',
+  'adm.token.hint': 'The value of ADMIN_TOKEN on the server. Kept in this tab only.',
   'adm.load': 'Load',
-  'adm.window': 'Last {h} hours',
+  'adm.required': 'Enter the admin token (the value of ADMIN_TOKEN).',
+  'adm.connected': 'Connected',
+  'adm.refresh': 'Refresh',
+  'adm.forget': 'Forget the token',
+  'adm.updated': 'Last {h} hours · updated at {time}',
+  'adm.loaded': '{n} {n|decision|decisions} loaded',
+  'adm.stale': 'These figures date from {time}: the last refresh failed.',
   'adm.total': 'Decisions',
+  'adm.refused': 'Refused',
+  'adm.refusedObs': 'Would have been refused',
   'adm.accepted': 'Accepted',
-  'adm.rate': 'Acceptance rate',
-  'adm.none': 'no data yet',
+  'adm.acceptedObs': 'Would have been accepted',
+  'adm.share': '{p} of decisions',
+  'adm.none': 'None.',
+  'adm.empty':
+    'No decisions in the last {h} hours. <a href="./">Send the demo form</a> to record one. With in-memory storage, restarting the server clears the log.',
   'adm.histogram': 'Score distribution',
+  'adm.hist.desc':
+    'Threshold {min}: below it, a request is refused. Between {low} and {max}, a visitor without automation signs gets an extra check instead.',
+  'adm.hist.descObs': 'Threshold {min}: below it, a request would have been refused.',
+  'adm.band.ok': 'accepted (≥ {min})',
+  'adm.band.warn': 'extra check ({low}–{max})',
+  'adm.band.bad': 'refused (< {low})',
+  'adm.unscored': 'Refused before scoring',
+  'adm.unscored.desc':
+    'Trap filled, invalid signature, replayed or expired token…: refused before the score is computed.',
   'adm.rules': 'Most triggered rules',
-  'adm.steps': 'Steps that reject most',
-  'adm.e401': 'Wrong token.',
+  'adm.rules.desc': 'Share of decisions where the rule fired. Open a rule to read what it detects.',
+  'adm.steps': 'Why requests are refused',
+  'adm.col.label': 'Item',
+  'adm.col.chart': 'Proportion',
+  'adm.col.count': 'Count',
+  'fail.honeypot': 'Trap field filled',
+  'fail.decode': 'Token missing or malformed',
+  'fail.signature': 'Invalid or forged challenge signature',
+  'fail.replay': 'Token replayed',
+  'fail.freshness': 'Token sent too fast or expired',
+  'fail.pow': 'Proof of work missing or too weak',
+  'fail.behavior': 'Behavior data inconsistent with its summary',
+  'fail.ua': 'User-Agent differs from the HTTP header',
+  'fail.headers': 'HTTP headers contradict the declared signals',
+  'fail.reputation': 'Fingerprint or IP validated too often',
+  'fail.score': 'Forged score (gap with the recomputation)',
+  'fail.threshold': 'Score below the threshold ({min})',
+  'fail.rate': 'Rate limit exceeded',
+  'adm.e401': 'Wrong token. It is the value of ADMIN_TOKEN on the server.',
   'adm.e404':
     'Statistics are disabled on this server (ADMIN_TOKEN is not set), or this is the static demo.',
-  'adm.eNet': 'The server cannot be reached.',
+  'adm.e429': 'Too many requests. Wait a minute, then refresh.',
+  'adm.e5xx': 'Server error (HTTP {status}). Check the server logs, then refresh.',
+  'adm.eHttp': 'Unexpected answer from the server (HTTP {status}).',
+  'adm.eNet': 'The server cannot be reached. Check that it is running, then refresh.',
   'adm.back': 'Back to the demo',
   'res.stepup': 'Borderline score: an extra check is running (about a second)…',
-  'adm.threshold': 'Score below the threshold',
   'adm.observe':
-    'Observation mode: decisions are logged below but nobody is blocked. Refusals shown here are what would have happened.',
+    'Observation mode: decisions are logged but nobody is blocked; the refusals shown are what would have happened. When few legitimate visitors appear among them, remove OBSERVE=1 to start blocking.',
   'rl.touch_instant_taps': 'Instant taps',
   're.touch_instant_taps':
     'A finger stays on the screen at least a few tens of milliseconds per tap. Taps that last almost no time are injected events.',
   'rd.touch_instant_taps': '{n} taps, average duration {ms} ms',
 };
 
-const FR = {
-  'meta.title': 'Turing Trace – CAPTCHA invisible',
-  'meta.desc':
-    "Démo d'un CAPTCHA invisible : fingerprinting, biométrie comportementale et score de légitimité expliqué.",
-  lead: "Un CAPTCHA <strong>invisible</strong> : aucun test à passer. Il observe votre navigateur et votre façon d'interagir, puis calcule un score de légitimité. Tout se passe ici, dans votre navigateur.",
-  'mode.demo': 'Mode démo',
-  'mode.server': 'Mode serveur',
-  'note.demo': 'Vérification simulée dans votre navigateur : aucune valeur de sécurité.',
-  'note.server': "Vérification réelle par l'API Express (HMAC, anti-rejeu).",
-  'note.insecure':
-    'Contexte non sécurisé : ouvrez la page en HTTPS ou sur localhost (crypto.subtle requis).',
-  'btn.bot': 'Simuler un bot',
-  'btn.bot.title':
-    'Simuler un bot : trajectoire de souris rectiligne et frappe parfaitement régulière',
-  'btn.headless': 'Simuler un headless',
-  'btn.headless.title': 'Simuler un navigateur headless : webdriver, GPU logiciel, 1 cœur',
-  'btn.reset': 'Revenir à moi',
-  'btn.reset.title': 'Revenir à votre vrai navigateur et à votre comportement',
-  'lang.label': 'Langue',
-  'sim.note': "Données synthétiques affichées : ce n'est pas votre navigateur qui est observé.",
-  'hero.title': 'Score de légitimité :',
-  'hero.desc':
-    'Départ à 100. Chaque anomalie retire des points. Sous le seuil de <strong id="thrVal">60</strong>, la requête est refusée. Bougez la souris et tapez dans le champ de test pour voir le score évoluer.',
-  'gauge.aria': 'Score de légitimité',
-  'why.title': 'Pourquoi ce score ?',
-  'why.desc':
-    "Une ligne par règle. Les règles déclenchées sont en rouge ; les autres sont des tests réussis. Cliquez sur une ligne pour lire l'explication.",
-  'info.title': 'Ce que le navigateur révèle',
-  'ip.btn': 'Afficher mon IP publique',
-  'ip.note': 'Appel à api.ipify.org uniquement si vous cliquez.',
-  'ip.loading': 'Requête à api.ipify.org…',
-  'ip.ok': 'IP récupérée via ipify, à votre demande.',
-  'ip.fail': 'Impossible de joindre ipify (réseau ou bloqueur de contenu).',
-  'ip.none': 'non demandée',
-  'beh.title': 'Biométrie comportementale',
-  'mouse.title': 'Trajectoire de la souris',
-  'mouse.aria': 'Trajectoire de la souris',
-  'mouse.empty': 'Bougez la souris sur la page…',
-  'mouse.legend': 'Couleur = vitesse (bleu lent, rouge rapide).',
-  'mouse.stats': '{n} points · linéarité {lin} · jitter {jit} px · CV vitesse {cv}',
-  'typing.title': 'Dynamique de frappe',
-  'typing.label': 'Champ de test : écrivez une phrase',
-  'typing.placeholder': 'Tapez ici, naturellement…',
-  'keys.aria': 'Histogramme dwell et flight',
-  'keys.empty': 'Tapez quelques touches…',
-  'keys.legend': 'dwell (touche enfoncée)',
-  'keys.legend2': 'flight (entre deux touches)',
-  'keys.stats': '{n} touches · dwell {dw} ms (CV {dcv}) · flight {fl} ms (CV {fcv})',
-  'form.title': 'Formulaire protégé',
-  'form.name': 'Nom',
-  'form.name.ph': 'Votre nom',
-  'form.hint':
-    'Le champ de frappe ci-dessus sert de message. Le jeton est injecté automatiquement dans un champ masqué.',
-  'form.hp': 'Ne pas remplir',
-  'btn.submit': 'Envoyer et vérifier',
-  'btn.replay': 'Rejouer le même jeton',
-  'btn.forge': 'Forger le score à 100',
-  'btn.honey': 'Remplir le piège',
-  'res.ok': 'Requête acceptée (score {s})',
-  'res.ko': 'Requête refusée',
-  'token.title': 'Le jeton, décodé en direct',
-  'token.desc': "C'est ce qui voyage dans le champ masqué : du JSON encodé en base64url.",
-  'pow.running': 'Preuve de travail en cours… ({n} essais)',
-  'pow.done': 'Preuve de travail résolue : {n} essais en {ms} ms.',
-  'token.items':
-    "<li><strong>nonce</strong> : identifiant aléatoire du défi, valable <em>une seule fois</em> (anti-rejeu).</li><li><strong>ts</strong> : horodatage d'émission. Trop récent (&lt; 2 s) ou trop vieux (&gt; 120 s) : refusé.</li><li><strong>csig</strong> : signature du défi par le serveur (HMAC-SHA256 avec un secret). Un jeton fabriqué de toutes pièces ne passe pas.</li><li><strong>pow</strong> : solution du calcul SHA-256 imposé au navigateur.</li><li><strong>score</strong> et <strong>signals</strong> : ce que le navigateur déclare. Le serveur <em>recalcule</em> le score depuis les signaux et refuse tout écart de plus de 15 points.</li>",
-  'token.size': 'Taille : {n} caractères.',
-  'lab.tab': 'Labo',
-  'lab.title': 'Mode labo',
-  'lab.close': 'Fermer le panneau',
-  'lab.score': 'Score',
-  'lab.desc':
-    'Modifiez le poids de chaque malus et le seuil de refus : le score se recalcule en direct. Un seuil trop haut bloque des humains légitimes (faux positifs) ; trop bas, il laisse passer des bots.',
-  'lab.thr': 'Seuil de refus :',
-  'lab.reset': 'Réinitialiser les poids',
-  'how.title': 'Comment ça marche',
-  'how.html':
-    "<ol><li><strong>Collecte</strong> : GPU WebGL, cœurs, mémoire, fréquence d'écran, rendu canvas, audio, polices, indicateurs d'automatisation.</li><li><strong>Comportement</strong> : la souris d'un humain tremble, accélère et courbe ; celle d'un script va droit à vitesse constante. De même pour le rythme de frappe.</li><li><strong>Agents IA</strong> : un agent de navigateur piloté par un modèle de langage téléporte le curseur au centre des éléments et insère le texte sans frapper.</li><li><strong>Cohérence</strong> : un faux profil se contredit (UA Windows sur plateforme Linux, mobile sans tactile…).</li><li><strong>Preuve de travail</strong> : un calcul léger rend coûteuses les attaques de masse.</li><li><strong>Jeton</strong> : défi signé, à usage unique, expirant, vérifié côté serveur avec honeypot et recalcul du score.</li></ol><h3>Ce que le système ne peut pas faire</h3><p>Tout signal calculé dans le navigateur peut être falsifié par un attaquant qui comprend le protocole. Le recalcul serveur, les nonces et la preuve de travail augmentent le coût de l'attaque, sans la rendre impossible : c'est une défense en profondeur, pas une garantie. Ici, sur GitHub Pages, la vérification est <strong>simulée dans votre navigateur</strong> et n'a aucune valeur de sécurité ; la vraie vérification est assurée par le serveur Express du dépôt.</p><h3>Vie privée</h3><p>Aucune donnée ne quitte cette page. Seul le bouton « Afficher mon IP publique » appelle un service tiers (ipify), à votre demande. Les empreintes sont des informations identifiantes : en production, informez vos visiteurs (RGPD / ePrivacy) et ne conservez que le score.</p><h3>Accessibilité</h3><p>Un utilisateur au clavier ou avec un lecteur d'écran ne génère pas de mouvements de souris. La pénalité correspondante est volontairement légère (10 points), et aucun test visuel n'est imposé.</p>",
-  footer: 'Turing Trace · code source dans le dépôt · démo pédagogique',
-
-  'v.human': 'Humain probable',
-  'v.suspect': 'Suspect, mais accepté',
-  'v.bot': 'Bot probable',
-  yes: 'oui',
-  no: 'non',
-  na: 'n/a',
-  unavailable: 'indisponible',
-  none: 'aucune',
-  notYet: 'pas encore',
-
-  't.system': 'Système',
-  't.gpu': 'GPU (WebGL)',
-  't.hw': 'Matériel',
-  't.fp': 'Empreintes',
-  't.auto': 'Automatisation',
-  't.attn': 'Interaction',
-  'i.os': 'OS',
-  'i.browser': 'Navigateur',
-  'i.platform': 'Plateforme',
-  'i.langs': 'Langues',
-  'i.tz': 'Fuseau',
-  'i.screen': 'Écran',
-  'i.ip': 'IP publique',
-  'i.renderer': 'Renderer',
-  'i.vendor': 'Fabricant',
-  'i.swgpu': 'Rendu logiciel',
-  'i.swgpu.yes': 'oui (SwiftShader / llvmpipe)',
-  'i.cores': 'Cœurs logiques',
-  'i.mem': 'Mémoire estimée',
-  'i.mem.na': 'non exposée (Firefox, Safari)',
-  'i.hz': 'Fréquence écran',
-  'i.touch': 'Points tactiles',
-  'i.canvas': 'Canvas',
-  'i.canvas.alt': 'Dessin de test du canvas',
-  'i.audio': 'Audio',
-  'i.fonts': 'Polices détectées',
-  'i.webdriver': 'navigator.webdriver',
-  'i.headless': 'UA « Headless »',
-  'i.math': 'Math.random natif',
-  'i.globals': "Variables d'automatisation",
-  'i.incons': 'Incohérences',
-  'i.focus': 'Focus → 1re touche',
-  'i.blurs': 'Pertes de focus',
-  'i.scrolls': 'Défilements',
-
-  'g.automation': 'Automatisation',
-  'g.hardware': 'Matériel',
-  'g.coherence': 'Cohérence',
-  'g.behavior': 'Comportement',
-  'g.pow': 'Preuve de travail',
-
-  'inc.ua_platform': 'UA {a} / plateforme {b}',
-  'inc.mobile_no_touch': 'UA mobile sans écran tactile',
-  'inc.zero_window': 'fenêtre de taille nulle',
-  'inc.chrome_no_chrome': 'UA Chrome sans window.chrome',
-  'inc.lang_not_in_list': 'language ∉ languages',
-  'inc.dpr_zero': 'devicePixelRatio nul',
-
-  'rl.webdriver': 'navigator.webdriver',
-  're.webdriver':
-    'Selenium, Puppeteer et Playwright positionnent ce drapeau à true par défaut. Un navigateur normal ne le fait jamais.',
-  'rd.webdriver': 'navigator.webdriver = true',
-  'rl.headless_ua': 'User-Agent « Headless »',
-  're.headless_ua':
-    'Chrome sans interface annonce « HeadlessChrome » dans son User-Agent si personne ne le masque.',
-  'rd.headless_ua': 'UA = {ua}',
-  'rl.automation_globals': "Variables globales d'automatisation",
-  're.automation_globals':
-    "PhantomJS, Nightmare, Selenium et d'autres laissent des variables globales reconnaissables.",
-  'rd.automation_globals': '{list}',
-  'rl.math_tampered': 'Math.random modifié',
-  're.math_tampered':
-    'Les fonctions natives affichent « [native code] ». Une fonction réécrite (pour figer ou fausser le hasard) perd cette signature.',
-  'rd.math_tampered': "Math.random n'est plus natif",
-  'rl.untrusted_events': 'Événements synthétiques',
-  're.untrusted_events':
-    "Les événements créés par un script (dispatchEvent) ont isTrusted = false. Ceux d'un vrai périphérique ont isTrusted = true.",
-  'rd.untrusted_events': '{n} événement(s) non fiable(s)',
-  'rl.software_gpu': 'GPU logiciel',
-  're.software_gpu':
-    'SwiftShader, llvmpipe ou « Software Renderer » trahissent un navigateur tournant sans carte graphique : serveurs, conteneurs, environnements headless.',
-  'rd.software_gpu': 'Renderer = {renderer}',
-  'rl.no_webgl': 'WebGL indisponible',
-  're.no_webgl':
-    'Presque tous les navigateurs de bureau et mobiles supportent WebGL. Son absence est inhabituelle.',
-  'rd.no_webgl': 'Aucun contexte WebGL',
-  'rl.canvas_blank': 'Rendu canvas vide',
-  're.canvas_blank':
-    'Si le dessin de test revient vide ou uniforme, le canvas est bloqué ou simulé.',
-  'rd.canvas_blank': 'Canvas uniforme ou vide',
-  'rl.low_cores': 'Un seul cœur logique',
-  're.low_cores':
-    "Les machines réelles ont presque toujours au moins 2 cœurs. Beaucoup de conteneurs et de VM bon marché n'en exposent qu'un.",
-  'rd.low_cores': '{n} cœur',
-  'rl.refresh_odd': "Fréquence d'écran improbable",
-  're.refresh_odd':
-    'Un écran réel tourne entre 30 et 360 Hz. Une valeur hors de cette plage indique un horodatage simulé.',
-  'rd.refresh_odd': '{hz} Hz',
-  'rl.inconsistent_signals': 'Signaux contradictoires',
-  're.inconsistent_signals':
-    'Un faux profil se trahit souvent par des contradictions : un UA Windows sur une plateforme Linux, un mobile sans écran tactile, une fenêtre de taille nulle.',
-  'rd.inconsistent_signals': '{list}',
-  'rl.languages_empty': 'Aucune langue déclarée',
-  're.languages_empty':
-    'Tout navigateur déclare au moins une langue. Une liste vide est typique des environnements automatisés.',
-  'rd.languages_empty': 'navigator.languages = []',
-  'rl.mouse_none': 'Aucune interaction pointeur',
-  're.mouse_none':
-    "Aucun mouvement de souris ni contact tactile. Pénalité légère, car l'utilisation au clavier seul est légitime (accessibilité).",
-  'rd.mouse_none': '0 déplacement observé',
-  'rl.mouse_linear': 'Trajectoire rectiligne',
-  're.mouse_linear':
-    'Rapport distance directe / longueur du chemin. Une main décrit des courbes ; un script va droit au but (rapport proche de 1).',
-  'rd.mouse_linear': 'linéarité = {v}',
-  'rl.mouse_no_jitter': 'Aucun tremblement',
-  're.mouse_no_jitter':
-    'Une main humaine dévie de quelques dixièmes de pixel autour de sa trajectoire idéale. Un écart nul signale une trajectoire calculée.',
-  'rd.mouse_no_jitter': 'jitter = {v} px',
-  'rl.mouse_constant_speed': 'Vitesse constante',
-  're.mouse_constant_speed':
-    'Un humain accélère puis ralentit. Une vitesse presque constante (coefficient de variation faible) est mécanique.',
-  'rd.mouse_constant_speed': 'CV vitesse = {v}',
-  'rl.mouse_regular_timing': "Cadence d'événements métronomique",
-  're.mouse_regular_timing':
-    "Les événements d'une vraie souris arrivent à des intervalles irréguliers. Un intervalle quasi identique vient d'une boucle de script.",
-  'rd.mouse_regular_timing': 'CV intervalle = {v}',
-  'rl.keys_regular': 'Frappe trop régulière',
-  're.keys_regular':
-    "Dwell (touche enfoncée) et flight (entre deux touches) varient naturellement de 20 à 40 %. Des valeurs quasi identiques viennent d'un script.",
-  'rd.keys_regular': 'CV dwell = {dwell}, CV flight = {flight}',
-  'rl.keys_superhuman': 'Frappe surhumaine',
-  're.keys_superhuman':
-    'Moins de 25 ms en moyenne entre deux appuis successifs dépasse les capacités humaines (même les dactylos les plus rapides restent au-dessus de 60 ms) : la saisie est injectée.',
-  'rd.keys_superhuman': 'intervalle moyen entre appuis = {v} ms',
-  'rl.keys_pasted': 'Texte collé',
-  're.keys_pasted':
-    'Du texte collé dans le champ de test ne produit aucune dynamique de frappe analysable.',
-  'rd.keys_pasted': 'événement paste détecté',
-  'rl.instant_typing': 'Frappe immédiate après le focus',
-  're.instant_typing':
-    'Un humain met au moins 100 à 200 ms entre le moment où le champ prend le focus et sa première touche. Un script tape dans la milliseconde.',
-  'rd.instant_typing': '{ms} ms après le focus',
-  'rl.pow_missing': 'Preuve de travail absente',
-  're.pow_missing':
-    'Le navigateur doit résoudre un petit calcul SHA-256 (quelques centaines de millisecondes). Imperceptible pour un humain, mais coûteux pour un bot qui envoie des milliers de requêtes.',
-  'rd.pow_missing': 'non résolue',
-
-  'step.honeypot': 'Champ piège (honeypot) vide',
-  'sd.honeypot.empty': 'vide',
-  'sd.honeypot.filled': 'le champ invisible a été rempli : bot aveugle',
-  'step.decode': 'Jeton décodable',
-  'sd.decode.valid': 'JSON valide',
-  'sd.decode.malformed': 'jeton absent ou malformé',
-  'step.signature': 'Signature du défi valide',
-  'sd.signature.ok': 'signature conforme',
-  'sd.signature.bad':
-    'signature invalide : jeton falsifié, ou résolu sur un autre appareil puis relayé',
-  'step.replay': 'Jeton à usage unique (anti-rejeu)',
-  'sd.replay.consumed': 'nonce consommé',
-  'sd.replay.reused': 'nonce inconnu ou déjà utilisé : rejeu',
-  'step.freshness': 'Fraîcheur du jeton',
-  'sd.freshness.age': '{age} s',
-  'sd.freshness.tooFast': '{ms} ms : soumission trop rapide (< {min} ms)',
-  'sd.freshness.expired': '{age} s : jeton expiré (> {max} s)',
-  'step.pow': 'Preuve de travail SHA-256',
-  'sd.pow.none': 'aucune preuve fournie',
-  'sd.pow.ok': '{bits} bits à zéro (≥ {need})',
-  'sd.pow.low': '{bits} bits à zéro (< {need})',
-  'step.ua': "User-Agent cohérent avec l'en-tête HTTP",
-  'sd.ua.na': 'non applicable (mode démo)',
-  'sd.ua.same': 'identique',
-  'sd.ua.diff': "le UA déclaré diffère de l'en-tête réel",
-  'step.score': 'Score recalculé côté vérificateur',
-  'sd.score.ok': 'score recalculé = {score} (client : {client})',
-  'sd.score.mismatch': 'score client {client} incohérent avec {score} recalculé',
-  'step.threshold': 'Score ≥ seuil de {min}',
-  'sd.threshold.ok': '{score} ≥ {min}',
-  'sd.threshold.low': '{score} < {min}',
-  'step.rate': 'Limite de débit',
-  'sd.rate.limit': 'trop de requêtes',
-  'sd.skipped': 'non évaluée',
-  'btn.agent': 'Simuler un agent IA',
-  'btn.agent.title':
-    'Simuler un agent IA de navigateur : le curseur saute au centre des éléments, le texte est inséré sans frappe, longues pauses de réflexion',
-  'st.ok': 'réussie',
-  'st.ko': 'échouée',
-  'st.na': 'non évaluée',
-  'st.hit': 'déclenchée',
-  'st.clear': 'rien à signaler',
-  'g.agent': 'Agent IA',
-  'rl.mouse_teleport': 'Curseur qui se téléporte',
-  're.mouse_teleport':
-    "Une main amène le curseur vers un bouton. Un agent IA de navigateur (computer use, clic Playwright) le fait apparaître directement sur la cible, sans trajectoire d'approche.",
-  'rd.mouse_teleport': '{n} clics sur {c} sans approche',
-  'rl.centered_clicks': 'Clics au pixel près au centre',
-  're.centered_clicks':
-    "Un humain clique quelque part sur un bouton, rarement en son centre exact. Les outils d'automatisation visent le centre géométrique.",
-  'rd.centered_clicks': '{n} clics sur {c} à moins de 1 px du centre',
-  'rl.injected_text': 'Texte sans frappe',
-  're.injected_text':
-    "Des caractères sont apparus dans le champ sans aucune touche pressée : la valeur a été injectée (fill, insertText), comme le font les agents IA et les remplisseurs de formulaires. La dictée vocale le fait aussi, d'où un poids modéré.",
-  'rd.injected_text': '{n} caractères injectés',
-  'rl.permissions_mismatch': 'Permissions incohérentes',
-  're.permissions_mismatch':
-    "Notification.permission vaut « denied » alors que l'API Permissions répond « prompt » : une particularité connue de Chrome headless.",
-  'rd.permissions_mismatch': 'denied / prompt',
-  'rl.no_voices': 'Aucune voix de synthèse',
-  're.no_voices':
-    "Les systèmes de bureau et mobiles fournissent des voix de synthèse vocale ; les conteneurs et environnements headless n'en ont généralement aucune. Poids léger : certaines installations Linux non plus.",
-  'rd.no_voices': '0 voix',
-  'inc.uach_platform': 'UA {a} / Client Hints {b}',
-  'inc.pointer_touch': 'pointeur grossier sans écran tactile',
-  'inc.chrome_no_h264': "UA Chrome sans H.264 (build Chromium d'automatisation)",
-  'step.reputation': 'Réputation (fréquence par empreinte et par IP)',
-  'sd.reputation.na': 'non applicable (mode démo)',
-  'sd.reputation.ok': 'empreinte vue {fp}×, IP {ip}× en {win} min',
-  'sd.reputation.fpBurst':
-    'empreinte déjà acceptée {fp}× en {win} min (max {max}) : même profil utilisé en masse',
-  'sd.reputation.ipBurst': 'IP déjà validée {ip}× en {win} min (max {max})',
-  't.uach': 'Client Hints',
-  't.prefs': 'Préférences',
-  't.net': 'Réseau',
-  't.media': 'Médias et saisie',
-  't.store': 'Stockage et API',
-  'i.uach.platform': 'Plateforme',
-  'i.uach.version': "Version d'OS",
-  'i.uach.arch': 'Architecture',
-  'i.uach.model': 'Modèle',
-  'i.uach.brands': 'Marques',
-  'i.uach.none': 'non supporté (Firefox, Safari)',
-  'i.webgpu': 'WebGPU',
-  'i.voices': 'Voix de synthèse',
-  'i.perms': 'Notifications (permission / API)',
-  'i.scheme': 'Thème',
-  'i.motion': 'Animations réduites',
-  'i.contrast': 'Contraste',
-  'i.forced': 'Couleurs forcées',
-  'i.gamut': 'Gamut couleur',
-  'i.hdr': 'HDR',
-  'i.pointer': 'Pointeur',
-  'i.orientation': 'Orientation',
-  'val.dark': 'sombre',
-  'val.light': 'clair',
-  'val.more': 'renforcé',
-  'val.less': 'réduit',
-  'val.normal': 'sans préférence',
-  'val.fine': 'précis (souris)',
-  'val.coarse': 'grossier (tactile)',
-  'val.none': 'aucun',
-  'i.conn.type': 'Type effectif',
-  'i.conn.rtt': 'Latence (RTT)',
-  'i.conn.down': 'Débit',
-  'i.conn.save': 'Économiseur de données',
-  'i.conn.none': 'non exposé (Firefox, Safari)',
-  'i.devices': 'Périphériques média',
-  'i.devices.fmt': '{mic} micro · {cam} caméra · {spk} sortie audio',
-  'i.keyboard': 'Disposition du clavier',
-  'i.codecs': 'Codecs supportés',
-  'i.gamepads': 'Manettes',
-  'i.quota': 'Quota de stockage',
-  'i.private': 'Navigation privée',
-  'i.private.likely': 'probable (quota faible)',
-  'i.private.unlikely': 'peu probable',
-  'i.clicks': 'Clics (téléportés / centrés)',
-  'i.injected': 'Caractères injectés',
-  'step.headers': 'En-têtes HTTP cohérents avec les signaux déclarés',
-  'sd.headers.na': 'non applicable (mode démo)',
-  'sd.headers.ok': 'cohérents',
-  'sd.headers.mismatch': '{list}',
-  'hd.headless_brand': "l'en-tête Sec-CH-UA annonce HeadlessChrome",
-  'hd.hints_missing': "le JavaScript expose les Client Hints mais la requête n'en porte aucun",
-  'hd.platform': "plateforme {a} en JavaScript, {b} dans l'en-tête",
-  'hd.brand_mismatch': "marques {a} en JavaScript, {b} dans l'en-tête",
-  'hd.lang': 'langue {a} en JavaScript, {b} dans Accept-Language',
-  'step.behavior': 'Données de comportement cohérentes avec le résumé déclaré',
-  'sd.behavior.ok': 'résumé recalculé à partir de {n} points de souris et {k} événements de frappe',
-  'sd.behavior.mismatch':
-    "le résumé {field} déclaré diffère des données brutes qu'il prétend décrire",
-  'sd.behavior.missing':
-    'un résumé de comportement est déclaré sans les données brutes qui le justifient',
-  'sd.behavior.invalid': 'les données brutes de comportement sont malformées',
-  'sd.behavior.replay':
-    'cette trajectoire de souris exacte a déjà été acceptée : enregistrement rejoué',
-  'rl.touch_linear': 'Glissements parfaitement droits',
-  're.touch_linear':
-    'Un doigt qui glisse ondule légèrement. Des glissements parfaitement droits, sans aucun tremblement, sont calculés, comme quand un script ou un émulateur injecte des événements tactiles.',
-  'rd.touch_linear': 'linéarité = {lin}, jitter = {jit} px',
-  'rl.touch_uniform_taps': 'Tapes de durée identique',
-  're.touch_uniform_taps':
-    "Un doigt reste posé un temps un peu différent à chaque tape. Plusieurs tapes de durée exactement égale viennent d'un script.",
-  'rd.touch_uniform_taps': '{n} tapes, CV de la durée = {cv}',
-  'rl.touch_no_contact_area': 'Aucune surface de contact',
-  're.touch_no_contact_area':
-    "Un vrai doigt couvre une surface qui varie d'un point à l'autre. Un rayon de contact qui ne change jamais évoque des événements injectés. Poids léger : certains appareils rapportent un rayon constant.",
-  'rd.touch_no_contact_area': '{n} points avec le même rayon de contact',
-  'i.gestures': 'Tactile (glissements / tapes)',
-  'touch.stats': '{s} glissements · {t} tapes',
-  'adm.title': 'Statistiques des décisions',
-  'adm.desc':
-    "Agrégées depuis le journal des décisions du serveur : aucune adresse IP, empreinte ni contenu de formulaire n'est enregistré.",
-  'adm.token': "Jeton d'administration",
-  'adm.load': 'Charger',
-  'adm.window': '{h} dernières heures',
-  'adm.total': 'Décisions',
-  'adm.accepted': 'Acceptées',
-  'adm.rate': "Taux d'acceptation",
-  'adm.none': "aucune donnée pour l'instant",
-  'adm.histogram': 'Répartition des scores',
-  'adm.rules': 'Règles les plus déclenchées',
-  'adm.steps': 'Étapes qui refusent le plus',
-  'adm.e401': 'Jeton incorrect.',
-  'adm.e404':
-    "Les statistiques sont désactivées sur ce serveur (ADMIN_TOKEN absent), ou il s'agit de la démo statique.",
-  'adm.eNet': 'Le serveur est injoignable.',
-  'adm.back': 'Retour à la démo',
-  'res.stepup':
-    'Score limite : une vérification supplémentaire est en cours (environ une seconde)…',
-  'adm.threshold': 'Score sous le seuil',
-  'adm.observe':
-    "Mode observation : les décisions sont journalisées ci-dessous mais personne n'est bloqué. Les refus affichés sont ceux qui auraient eu lieu.",
-  'rl.touch_instant_taps': 'Tapes instantanées',
-  're.touch_instant_taps':
-    "Un doigt reste au moins quelques dizaines de millisecondes sur l'écran à chaque tape. Des tapes qui ne durent presque pas sont des événements injectés.",
-  'rd.touch_instant_taps': '{n} tapes, durée moyenne {ms} ms',
-};
-
-export const DICT = { en: EN, fr: FR };
-export const LANGS = ['en', 'fr'];
-let lang = 'en';
-try {
-  const s = localStorage.getItem('lang');
-  if (LANGS.includes(s)) lang = s;
-} catch {
-  /* stockage indisponible */
-}
-
+export const DICT = { en: EN };
+export const LANGS = ['en'];
+// Interface en anglais uniquement.
+const lang = 'en';
 export const getLang = () => lang;
-export function setLang(l) {
-  if (!LANGS.includes(l)) return;
-  lang = l;
-  try {
-    localStorage.setItem('lang', l);
-  } catch {
-    /* ignoré */
-  }
+
+/** Nombres au format de la langue affichée (séparateur décimal, milliers). */
+export function fmt(n, digits = 0) {
+  return new Intl.NumberFormat(lang, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n);
 }
+
+/** Écran tactile sans souris : textes « glissez » plutôt que « bougez la souris » (clés suffixées .touch). */
+const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+
+// {n|singulier|pluriel} : forme choisie selon le paramètre n et les règles de pluriel de l'anglais.
+const plural = (s, p) =>
+  s.replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, k, one, other) => {
+    const n = Number(String(p?.[k] ?? '').replace(/[^\d.-]/g, ''));
+    return new Intl.PluralRules(lang).select(n) === 'one' ? one : other;
+  });
 
 export function t(key, p) {
-  const s = DICT[lang][key] ?? EN[key] ?? key;
+  const s = plural(EN[key] ?? key, p);
   return s.replace(/\{(\w+)\}/g, (_, k) => (p && p[k] != null ? p[k] : ''));
 }
 
 /** Applique les traductions aux éléments marqués data-i18n, data-i18n-html et data-i18n-attr="attr:clé,…". */
 export function applyI18n(root = document) {
   document.documentElement.lang = lang;
-  document.title = t('meta.title');
+  document.title = t(document.documentElement.dataset.titleKey || 'meta.title');
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.desc'));
+  // data-i18n-touch : la variante .touch remplace le texte sur un écran tactile.
+  const keyOf = (el, k) => (el.hasAttribute('data-i18n-touch') && coarse() ? k + '.touch' : k);
   root.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
+    el.textContent = t(keyOf(el, el.dataset.i18n));
   });
   root.querySelectorAll('[data-i18n-html]').forEach((el) => {
-    el.innerHTML = t(el.dataset.i18nHtml);
+    el.innerHTML = t(keyOf(el, el.dataset.i18nHtml));
   });
   root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
     el.dataset.i18nAttr.split(',').forEach((pair) => {
       const [a, k] = pair.split(':');
       el.setAttribute(a, t(k));
     });
-  });
-  root.querySelectorAll('[data-lang]').forEach((b) => {
-    b.setAttribute('aria-pressed', b.dataset.lang === lang);
-    b.classList.toggle('outline', b.dataset.lang !== lang);
   });
 }

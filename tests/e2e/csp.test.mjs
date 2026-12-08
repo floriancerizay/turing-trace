@@ -71,7 +71,7 @@ test('E1 : réponses du serveur : CSP stricte, nosniff, pas d’inclusion dans u
   );
 });
 
-test('E1 : démo : aucune violation en parcourant les fonctions (simulations, langue, panneau labo, IP)', async () => {
+test('E1 : démo : aucune violation en parcourant les fonctions (simulations, panneau labo, IP)', async () => {
   const { page, violations } = await watchedPage();
   await page.goto(`${ttUrl}/?mode=server`);
   await page.waitForFunction(
@@ -83,8 +83,6 @@ test('E1 : démo : aucune violation en parcourant les fonctions (simulations, la
   await page.click('#btnAgent');
   await page.click('#btnHeadless');
   await page.click('#btnReset');
-  await page.click('[data-lang="fr"]');
-  await page.click('[data-lang="en"]');
   await page.click('#labToggle');
   await page.fill('#thr', '70');
   await page.click('#labClose');

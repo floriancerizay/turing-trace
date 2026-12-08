@@ -35,6 +35,16 @@ async function mobilePage() {
   await page.waitForFunction(() => document.querySelector('#gaugeVal').textContent !== '–');
   return { ctx, page, cdp: await ctx.newCDPSession(page) };
 }
+// Tapes dans le texte d'introduction, sans bouton à proximité : Chromium rattache une tape tombée près
+// d'un contrôle à ce contrôle (ajustement tactile), et « Figer la fiche » figerait alors les relevés.
+const TAPS = [
+  [100, 130],
+  [200, 190],
+  [60, 240],
+  [250, 160],
+  [150, 270],
+  [90, 210],
+];
 const hitRules = (page) =>
   page.$$eval('#rules details.hit .name', (n) => n.map((x) => x.textContent.trim()));
 const touchRules = (hits) =>
@@ -42,14 +52,7 @@ const touchRules = (hits) =>
 
 test('tactile : des tapes injectées par Playwright (durée nulle, aucune surface de contact) sont signalées', async () => {
   const { ctx, page } = await mobilePage();
-  for (const [x, y] of [
-    [100, 300],
-    [200, 420],
-    [60, 500],
-    [250, 350],
-    [150, 600],
-    [90, 250],
-  ]) {
+  for (const [x, y] of TAPS) {
     await page.touchscreen.tap(x, y);
     await wait(250 + Math.random() * 300);
   }
@@ -69,13 +72,7 @@ test('tactile : des tapes injectées par Playwright (durée nulle, aucune surfac
 
 test('tactile : de vrais gestes irréguliers (durée, surface, pression variables) ne sont pas signalés', async () => {
   const { ctx, page, cdp } = await mobilePage();
-  for (const [x, y] of [
-    [100, 300],
-    [200, 420],
-    [60, 500],
-    [250, 350],
-    [150, 600],
-  ]) {
+  for (const [x, y] of TAPS.slice(0, 5)) {
     await humanTap(cdp, x, y);
     await wait(300 + Math.random() * 400);
   }
